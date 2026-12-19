@@ -14,7 +14,7 @@ Rule: every session ends with something visible in Vita3K or a number going up.
     - Done: every Config page (`CONF_PARTS`), checked tab by tab in Vita3K; in-game notices, banners, zoom keys and name tags (`DISP_PARTS`). MENU/TITLE art was already English.
     - Rule: when English doesn't fit, re-translate shorter; `ui.py` prints `too long:` instead of quietly shrinking the font.
     - Left JP on purpose: hint bubbles ("...を調整します"; likely eboot strings, and the PS2 fan translation left them too).
-    - Fonts: Pop and Rounded clip wide Latin glyphs in play ("lunch" -> "lurch"); `fonts.py` gives them Gothic's half-width page (page 1 of 22). Staged, not yet checked in-game.
+    - Fonts: Pop and Rounded clip wide Latin glyphs in play ("lunch" -> "lurch"); Mincho's are thin; `fonts.py` gives all three Gothic's half-width page (page 1 of 22). Checked in-game (Pop/Rounded).
     - Scene titles (Save/Load, flowchart): `port.py` swaps every `f.scripttitle=` / `_LVSV(` from the PC `translation.po` (724, 0 missed). Staged; open question whether spaces and 50+ char titles display right.
     - Still JP: Save/Load dialogs ("ロードしますか？") in WARNING/SAVE_PARTS; save-slot chapter names.
   - Gotchas found the hard way: (1) relocating an allpac entry crashes the game at boot, so `allpac.py` writes in place and edited groups must fit their slot; (2) the Vita's MZX decoder differs from PS-HuneX's: it keeps the ring buffer between tiles, so a stream must never read a ring slot it hasn't written. `lz.py` mimics every habit of the original encoder; `test_lz.py` asserts them. A forced re-encode of all 30 CONF images renders clean.
