@@ -4,15 +4,16 @@ Tools for an English fan translation of the Japanese PS Vita release of
 **Fate/stay night [Réalta Nua]** (PCSG00122), built by moving the existing PC
 Ultimate Edition English script onto the Vita's HuneX engine.
 
-**Status:** early. One English line runs in-game (Vita3K). See [PROGRESS.md](PROGRESS.md).
+**Status:** early. Prologue Day 1 runs in English in-game (Vita3K). See [PROGRESS.md](PROGRESS.md).
 
-![First English line in-game](docs/m1-hello-english.png)
+![Prologue Day 1 in English](docs/m2-prologue-day1.png)
 
 ## What's here
 | File | Does |
 |---|---|
 | `mrgd.py` | Unpack / rebuild `allscr.mrg` (HuneX `mrgd00` container of MZX-compressed scripts). A no-op rebuild is byte-identical. |
 | `xp3.py` | List / extract KiriKiri XP3 archives (the PC release). Standard library only. |
+| `port.py` | Move the PC English onto one Vita scene: fuzzy-matches Vita JP to PC JP, then takes the EN line from the same `*page` slot. |
 | `test_mrgd.py` | Container round-trip self-check, no game data needed: `python test_mrgd.py` |
 
 `mrgd.py` uses the MZX codec from [PS-HuneX_Tools](https://github.com/Hintay/PS-HuneX_Tools);
