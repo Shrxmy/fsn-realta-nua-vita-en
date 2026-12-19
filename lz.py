@@ -80,7 +80,7 @@ def compress(data):
             while i + k < n and k < min(64, budget) and w[i + k] != w[i + k - 1] and w[i + k] not in tmp:
                 note(i + k - 1, i + k)
                 peeked += 1
-                if match(i + k)[0] >= 2:
+                if min(match(i + k)[0], budget - k) >= 2:  # a copy that the block end won't cut short
                     break
                 tmp[tpos], tpos = w[i + k], (tpos + 1) % 64
                 k += 1

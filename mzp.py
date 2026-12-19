@@ -42,7 +42,7 @@ def _alpha_out(a):
 def _info(entries):
     w, h, tw, th, tx, ty, kind, depth, crop = HEAD.unpack_from(entries[0])
     assert kind == 1 and crop == 0, f'only uncropped indexed MZPs (type {kind}, crop {crop})'
-    assert depth in (0x10, 0x11, 0x91), f'unknown depth 0x{depth:02X}'
+    assert depth in (0x01, 0x10, 0x11, 0x91), f'unknown depth 0x{depth:02X}'
     return w, h, tw, th, tx, ty, depth, (16 if depth == 0x10 else 256)
 
 

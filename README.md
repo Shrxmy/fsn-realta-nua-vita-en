@@ -4,7 +4,7 @@ Tools for an English fan translation of the Japanese PS Vita release of
 **Fate/stay night [Réalta Nua]** (PCSG00122), built by moving the existing PC
 Ultimate Edition English script onto the Vita's HuneX engine.
 
-**Status:** the whole script is machine-ported (99.9% of lines) and boots in Vita3K; play-testing now. Menu art translation has started (Config tabs). See [PROGRESS.md](PROGRESS.md).
+**Status:** the whole script is machine-ported (99.9% of lines) and boots in Vita3K; play-testing now. Config screens and in-game notices are in English; other menu art is in progress. See [PROGRESS.md](PROGRESS.md).
 
 ![Prologue Day 1 in English](docs/m2-prologue-day1.png)
 
