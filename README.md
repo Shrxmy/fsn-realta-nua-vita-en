@@ -6,8 +6,7 @@ English script into the Vita version, so you can read it on the handheld with
 the Vita's voice acting, art and presentation.
 
 **Status:** every line of the story has English (79,193 of 79,193), the menus
-are redrawn in English, and the whole thing plays in Vita3K. Real-hardware
-testing is underway. **Not released yet:** I'm asking the Ultimate Edition team
+are redrawn in English, and it runs on a real PS Vita (and in Vita3K). **Not released yet:** I'm asking the Ultimate Edition team
 for permission first.
 
 ## Screenshots
