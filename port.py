@@ -161,6 +161,21 @@ def title_key(s):
     return ''.join(c for c in unicodedata.normalize('NFKC', s) if unicodedata.category(c)[0] in 'LN')
 
 
+TITLE_MAX = 60  # save-slot title buffer is 60 CP932 bytes (engine auto-squishes to fit left of the date)
+
+
+def trim_title(s, limit=TITLE_MAX):
+    """Fit a scene title into the 60-byte save buffer without chopping mid-word."""
+    if len(s.encode('cp932')) <= limit:
+        return s
+    # Drop trailing words/chars until it fits with '...' (3 bytes).
+    out = s
+    while len(out.encode('cp932')) > limit - 3:
+        cut = out.rfind(' ')
+        out = out[:cut] if cut > 0 else out[:-1]
+    return out.rstrip(' -/:,，') + '...'
+
+
 def port_titles(data, table):
     """Swap every scene title in one script for its PC English. Returns (bytes, swapped, missed)."""
     text, missed = data.decode('cp932', 'surrogateescape'), []
@@ -171,7 +186,10 @@ def port_titles(data, table):
             missed.append(m.group(2))
             return m.group()
         en = ''.join(ASCII.get(c, c) for c in unicodedata.normalize('NFKC', en))
-        return m.group(1) + unicodedata.normalize('NFKD', en).encode('ascii', 'ignore').decode()
+        en = unicodedata.normalize('NFKD', en).encode('ascii', 'ignore').decode().strip()
+        # _LVSV( splits arguments on ASCII ',', so swap ', ' for full-width '，' (same 2-byte cost, safe).
+        en = en.replace(', ', '，').replace(',', '，')
+        return m.group(1) + trim_title(en)
 
     text, n = TITLE.subn(swap, text)
     return text.encode('cp932', 'surrogateescape'), n - len(missed), missed

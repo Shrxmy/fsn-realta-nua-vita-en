@@ -20,6 +20,7 @@ Ultimate Edition English script onto the Vita's HuneX engine.
 | `ui.py` | Redraws Japanese UI labels in English in the game's glow style. |
 | `fonts.py` | Pulls Pop's and Rounded's wide Latin letters inside Mincho's right edge, so the game stops clipping them; each keeps its own style. |
 | `allpac.py` | Writes a new entry into `allpac.mrg` **in place** (the game preloads UI parts as one block, so entries can't move); `restore` undoes it. |
+| `jump.py` | Builds a test-only `allscr.mrg` where New Game jumps straight to any scene number, scene-name glob, or `debug` (`*debug_mode` menu). |
 | `test_mzp.py`, `test_lz.py` | Round-trip and decoder-rule checks against real UI art: `python test_lz.py <PS-HuneX_Tools> <dir of .mzp>` |
 
 `mrgd.py` uses the MZX codec from [PS-HuneX_Tools](https://github.com/Hintay/PS-HuneX_Tools);
