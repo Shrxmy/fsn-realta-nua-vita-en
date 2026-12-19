@@ -13,7 +13,8 @@ Rule: every session ends with something visible in Vita3K or a number going up.
   - 2026-12-20: pipeline proven in Vita3K. Menu text is all images (`allpac.mrg` UI groups 1-43), patched in place.
     - Done: every Config page (`CONF_PARTS`), checked tab by tab in Vita3K; in-game notices, banners, zoom keys and name tags (`DISP_PARTS`). MENU/TITLE art was already English.
     - Rule: when English doesn't fit, re-translate shorter; `ui.py` prints `too long:` instead of quietly shrinking the font.
-    - Still JP: hint bubbles ("...を調整します"), not found in any data file, so likely eboot strings; Save/Load dialogs ("ロードしますか？") in WARNING/SAVE_PARTS; save-slot chapter names.
+    - Left JP on purpose: hint bubbles ("...を調整します"; likely eboot strings, and the PS2 fan translation left them too).
+    - Still JP: Save/Load dialogs ("ロードしますか？") in WARNING/SAVE_PARTS; save-slot chapter names.
   - Gotchas found the hard way: (1) relocating an allpac entry crashes the game at boot, so `allpac.py` writes in place and edited groups must fit their slot; (2) the Vita's MZX decoder differs from PS-HuneX's: it keeps the ring buffer between tiles, so a stream must never read a ring slot it hasn't written. `lz.py` mimics every habit of the original encoder; `test_lz.py` asserts them. A forced re-encode of all 30 CONF images renders clean.
   - Next: the other CONF labels (04/05/07/08/09 option names, 03 values, 21 button help, 26 character names, 29 BGM), then MENU/SAVE/TITLE hints.
 - [ ] **M6 Ship** - xdelta + rePatch package, tested on real hardware
