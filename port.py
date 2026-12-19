@@ -18,9 +18,15 @@ import textwrap
 import unicodedata
 from pathlib import Path
 
-WIDTH = 54  # half-width columns per Vita text line; ~58 fit, leave room for the page cursor
+# Half-width columns per Vita text line. 54 overflowed in play-testing: the engine re-wrapped
+# "...ever patted my" on its own, so its limit is a bit tighter than the box looks. 50 leaves slack.
+WIDTH = 50
 LABEL = re.compile(r'\*[A-Za-z_]\w*(\||$)')
-VITA_TEXT = re.compile(r'(_(?:ZM[0-9a-f]{5}|MSA2|MSAD)\()(\^*)(.*?)(@n)?$', re.S)
+VITA_TEXT = re.compile(r'(_(?:ZM[0-9a-f]{5}|MSA2|MSAD)\()(\^*)(.*?)((?:@[a-z])*)$', re.S)
+DOUBLE = '\x02'  # joins the two halves of simultaneous speech (PC @doublecolumn, Vita @u..^@l..)
+
+# Vita-only system lines with no PC source; translated by hand.
+FIXED = {'この先はタイガー道場です。アドバイスを受けますか？': 'Ahead lies the Tiger Dojo. Will you seek its advice?'}
 
 
 def pc_pages(path):
@@ -34,6 +40,10 @@ def pc_pages(path):
         elif s.startswith('@align') and 'text=' in s:
             m = re.search(r'text=(?:"([^"]*)"|(\S+))', s)
             cur[1].append(m.group(1) if m.group(1) is not None else m.group(2))
+        elif s.startswith('@doublecolumn'):
+            # values are split on ASCII spaces only: JP values may contain or start with U+3000
+            v = {k: a or b for k, a, b in re.findall(r'(upper|lower)=(?:"([^"]*)"|([^ ]+))', s)}
+            cur[1].append(DOUBLE + v['upper'] + DOUBLE + v['lower'])
         elif s and s[0] not in '@;':
             cur[1].append(line.rstrip())  # keep the narration indent
     pages.append(cur)
@@ -73,6 +83,9 @@ def vita_dash(run):
 
 def to_vita(en):
     """Clean EN text: KiriKiri tags out, Vita-unsafe characters swapped, wrapped with ^."""
+    if en.startswith(DOUBLE):
+        upper, lower = en[1:].split(DOUBLE)
+        return '@u' + to_vita(upper) + '^@l' + to_vita(lower)
     s = re.sub(r'\[line(\d)\]', lambda m: DASH * 2 * int(m.group(1)), en)
     s = strip_ks(s).replace('―', '—')
     s = ''.join(ASCII.get(c, c) for c in unicodedata.normalize('NFKC', s))
@@ -121,7 +134,9 @@ def port_scene(vita, jp_ks, en_ks):
     unmatched = []
     for k, (ci, m) in enumerate(lines):
         if k in match:
-            cmds[ci] = m.group(1) + m.group(2) + to_vita(en_of[slots[match[k]]]) + (m.group(4) or '')
+            cmds[ci] = m.group(1) + m.group(2) + to_vita(en_of[slots[match[k]]]) + m.group(4)
+        elif m.group(3).strip() in FIXED:
+            cmds[ci] = m.group(1) + m.group(2) + to_vita(FIXED[m.group(3).strip()]) + m.group(4)
         else:
             unmatched.append(m.group(3))
     out = ';'.join(cmds).encode('cp932', 'surrogateescape')
@@ -153,7 +168,8 @@ def resolve(allscr, pc):
         score = {f: len(vk & keys(t for _, ts in pc_pages(pc / 'jp' / f'{f}.ks') for t in ts)) / max(len(vk), 1)
                  for f in cands}
         best = max(cands, key=score.get)
-        if score[best] > 0.5:
+        # console rewrites keep only part of the PC text; wrong candidates score ~0, so 25% is safe
+        if score[best] > 0.25:
             pairs[i] = best
             free.discard(best)
     return [(f'{i + 3:04d}.bin', pairs[i]) for i in sorted(pairs)]
