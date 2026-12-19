@@ -15,10 +15,9 @@ Rule: every session ends with something visible in Vita3K or a number going up.
     - Rule: when English doesn't fit, re-translate shorter; `ui.py` prints `too long:` instead of quietly shrinking the font.
     - Left JP on purpose: hint bubbles ("...を調整します"; likely eboot strings, and the PS2 fan translation left them too).
     - Fonts: Pop and Rounded clip wide Latin glyphs in play ("lunch" -> "lurch"); `fonts.py` slides/squeezes each letter that passes Mincho's right edge back inside it (page 1 of 22, 21x36 cells; the game advances 14 px and the next letter overwrites the overhang). Checked in-game, outline on and off. Mincho (default) and Gothic stay original.
-    - Scene titles (Save/Load, flowchart): `port.py` swaps every `f.scripttitle=` / `_LVSV(` from the PC `translation.po` (724, 0 missed). Staged; open question whether spaces and 50+ char titles display right.
-    - Still JP: Save/Load dialogs ("ロードしますか？") in WARNING/SAVE_PARTS; save-slot chapter names.
-  - Gotchas found the hard way: (1) relocating an allpac entry crashes the game at boot, so `allpac.py` writes in place and edited groups must fit their slot; (2) the Vita's MZX decoder differs from PS-HuneX's: it keeps the ring buffer between tiles, so a stream must never read a ring slot it hasn't written. `lz.py` mimics every habit of the original encoder; `test_lz.py` asserts them. A forced re-encode of all 30 CONF images renders clean.
-  - Next: the other CONF labels (04/05/07/08/09 option names, 03 values, 21 button help, 26 character names, 29 BGM), then MENU/SAVE/TITLE hints.
+    - Scene titles (Save/Load, flowchart): `port.py` swaps every `f.scripttitle=` / `_LVSV(` from the PC `translation.po` (724, 0 missed). Installed; titles come back from the save, so only new games/saves show them. Unchecked: whether spaces cut a title short, and whether 50+ char titles overrun the save slot's date.
+    - Still JP: Save/Load/System Save/Return-to-title dialogs ("ロードしますか？" etc.), which are engine text in the encrypted eboot like the hint bubbles; leave unless eboot patching starts.
+  - Gotchas found the hard way: (1) relocating an allpac entry crashes the game at boot, so `allpac.py` writes in place and edited groups must fit their slot; (2) the Vita's MZX decoder differs from PS-HuneX's: it keeps the ring buffer between tiles, so a stream must never read a ring slot it hasn't written. `lz.py` mimics every habit of the original encoder; `test_lz.py` asserts them; (3) mrgd entry sizes: the high bits come from the sector count (`mrgd.real_size`); the old formula misread entries just under 64K. Every container in the game now rebuilds byte-identically.
 - [ ] **M6 Ship** - xdelta + rePatch package, tested on real hardware
 
 ## Layout
@@ -28,8 +27,15 @@ Rule: every session ends with something visible in Vita3K or a number going up.
 - Dialogue: `_ZM<id>(text@n`, continuation `_MSAD(`, `^` = hard line break. Scene name i = entry i+3.
 - Run: `python -I -X utf8 port.py Work/FSN/allscr Work/FSN/pc Work/FSN/edit` then `mrgd.py replace Work/FSN/allscr.mrg Work/FSN/edit out.mrg`.
 - Tools: `mrgd.py` (unpack/replace allscr.mrg; no-op rebuild is byte-identical), `xp3.py` (read PC archives, decodes `FE FE 02` scripts to UTF-8), `port.py` (Vita JP -> PC JP fuzzy match, PC JP -> PC EN by `*page` slot, wrap at 52 cols, native dash glyphs).
-- Text facts: ASCII `,` is safe in text; `;` `^` `@` `<>` are syntax and get swapped. Dash = EC4A EC46.. EC48. Font is the Vita system font (libpvf), fixed grid.
-- Vita3K: Circle (C key) = confirm, Cross = back. Title needs Start (Enter). Boot takes ~30 s; wait for the title before pressing Start. The test copy has the full-game build; original is `Work/FSN/allscr.mrg`.
+- Text facts: ASCII `,` is safe in text; `;` `^` `@` `<>` are syntax and get swapped. Dash = EC4A EC46.. EC48. Fonts are game files `image/{got,sei,mar,pop}{n,f}.mrg` (n = outline off, f = on): 22 glyph pages each, page 1 = half-width set in 21x36 cells; text advances 14 px per half-width letter.
+- Vita3K: Circle (C key) = confirm, Cross (X) = back, Square (Z) = in-game menu, Start (Enter) on the title. Boot to "press START" takes ~60 s. In Config, focus an arrow with Left/Right before pressing C. Saves: one file `ux0/user/00/savedata/PCSG00122/data000.bin` (undocumented format).
+
+## Handoff (2026-12-20)
+- Installed in the Vita3K test copy (`VitaConfigs/ux0/app/PCSG00122/image/`): full English script with English scene titles (`allscr.mrg`), English Config + notice art (`allpac.mrg` + `allpac.hed`, in place), fitted Pop/Rounded fonts (`popn/popf/marn/marf.mrg`).
+- Backups: JP script `Work/FSN/allscr.mrg`; allpac originals `image/allpac.orig/` (`allpac.py restore`); fonts `image/font.orig/`.
+- Rebuild: `port.py` -> `mrgd.py replace` (script); `ui.py` per UI group -> `allpac.py put` (art); `fonts.py <tools> Work/FSN/fonts/src Work/FSN/fonts` (fonts; `src` holds the original got/sei/mar/pop files).
+- The user play-tests in their own Vita3K; test in a separate instance, kill only your own PID, and ask before overwriting files they're reading.
+- Next, in order: (1) check English scene titles on a new save (spaces, long titles vs the date); (2) a test-only "jump" build where New Game calls a chosen scene, to review the 111 unmatched lines and late routes; (3) fresh translation for `0119`/`0315`; (4) remaining UI groups with JP art (SAVE_PARTS etc.); (5) M6 packaging: xdelta + rePatch, real-hardware test; ask the UE team before release.
 
 ## Not doing
 - 18+ content restoration.
