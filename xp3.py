@@ -61,6 +61,20 @@ def read_file(f, segs):
     return bytes(out)
 
 
+def decode_text(data):
+    """Plain text from a KiriKiri script file, undoing the 'FE FE 02' zlib wrapper if present."""
+    if data[:2] == b'\xFE\xFE':
+        # mode byte then a UTF-16 BOM; only mode 2 (zlib) shows up in this game
+        assert data[2] == 2 and data[3:5] == b'\xFF\xFE', f'unsupported simple-crypt mode {data[2]}'
+        packed, raw = struct.unpack_from('<QQ', data, 5)
+        data = b'\xFF\xFE' + zlib.decompress(data[21:21 + packed])
+        assert len(data) == raw + 2
+    for bom, enc in ((b'\xFF\xFE', 'utf-16-le'), (b'\xEF\xBB\xBF', 'utf-8')):
+        if data.startswith(bom):
+            return data[len(bom):].decode(enc)
+    return data.decode('cp932')
+
+
 def main(arc, verb, *rest):
     with open(arc, 'rb') as f:
         entries = list(files(read_index(f)))
@@ -81,7 +95,10 @@ def main(arc, verb, *rest):
                 if not dst.resolve().is_relative_to(out.resolve()):
                     raise ValueError(f'unsafe path in archive: {name!r}')
                 dst.parent.mkdir(parents=True, exist_ok=True)
-                dst.write_bytes(read_file(f, segs))
+                data = read_file(f, segs)
+                if dst.suffix in ('.ks', '.tjs'):  # scripts come out as plain UTF-8
+                    data = decode_text(data).encode('utf-8')
+                dst.write_bytes(data)
                 n += 1
             print(n, 'files extracted', file=sys.stderr)
 
