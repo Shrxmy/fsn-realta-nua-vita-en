@@ -2,8 +2,9 @@
 
   python -I -X utf8 port.py <allscr_dir> <pc_dir> <out_dir> [scene_glob]
 
-allscr_dir: entries from `mrgd.py unpack`; pc_dir: jp/ and en/ scene .ks files (UTF-8, from xp3.py).
-Writes out_dir/NNNN.bin for every scene that has a PC match, plus report.txt.
+allscr_dir: entries from `mrgd.py unpack`; pc_dir: jp/ and en/ scene .ks files (UTF-8, from xp3.py),
+plus po/translation.po from patch_lang_english.xp3 (scene titles).
+Writes out_dir/NNNN.bin for every scene that has a PC match or a scene title, plus report.txt.
 
 How the mapping works:
   Vita JP line  --(fuzzy text match)-->  PC JP line  --(same *page, same slot)-->  PC EN line
@@ -144,6 +145,38 @@ def port_scene(vita, jp_ks, en_ks):
     return out, len(lines) - len(unmatched), len(lines), unmatched
 
 
+TITLE = re.compile(r'(f\.scripttitle=|_LVSV\()([^;]*)')  # the scene title Save/Load and the flowchart show
+
+
+def po_table(path):
+    """msgid -> msgstr of a gettext .po, keyed on letters and digits only: the Vita writes
+    '2日前-プロローグ' and 'YoureMyOnlyStar' where the PC has '2日前/プロローグ' and 'Youre My Only Star'."""
+    text = Path(path).read_text(encoding='utf-8')
+    unq = lambda block: ''.join(re.findall(r'"((?:[^"\\]|\\.)*)"', block)).replace('\\"', '"').replace('\\n', ' ')
+    pairs = re.findall(r'^msgid ((?:".*"\n)+)msgstr ((?:".*"\n?)+)', text, re.M)
+    return {title_key(unq(i)): unq(t) for i, t in pairs if unq(t)}
+
+
+def title_key(s):
+    return ''.join(c for c in unicodedata.normalize('NFKC', s) if unicodedata.category(c)[0] in 'LN')
+
+
+def port_titles(data, table):
+    """Swap every scene title in one script for its PC English. Returns (bytes, swapped, missed)."""
+    text, missed = data.decode('cp932', 'surrogateescape'), []
+
+    def swap(m):
+        en = table.get(title_key(m.group(2)))
+        if en is None:
+            missed.append(m.group(2))
+            return m.group()
+        en = ''.join(ASCII.get(c, c) for c in unicodedata.normalize('NFKC', en))
+        return m.group(1) + unicodedata.normalize('NFKD', en).encode('ascii', 'ignore').decode()
+
+    text, n = TITLE.subn(swap, text)
+    return text.encode('cp932', 'surrogateescape'), n - len(missed), missed
+
+
 def scene_names(allscr):
     """Entry 0000 is a table of 32-byte records (CP932 name, NUL pad, CRLF); scene i is entry i+3."""
     b = (allscr / '0000.bin').read_bytes()
@@ -179,7 +212,7 @@ def resolve(allscr, pc):
 def main(allscr, pc, out, pattern='*'):
     allscr, pc, out = Path(allscr), Path(pc), Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    report, done_all, total_all = [], 0, 0
+    report, done_all, total_all, written = [], 0, 0, set()
     for entry, name in resolve(allscr, pc):
         if not fnmatch.fnmatch(name, pattern):
             continue
@@ -190,9 +223,21 @@ def main(allscr, pc, out, pattern='*'):
             report.append(f'{entry} {name}: ERROR {type(e).__name__}: {e}')
             continue
         (out / entry).write_bytes(data)
+        written.add(entry)
         done_all, total_all = done_all + done, total_all + total
         report.append(f'{entry} {name}: {done}/{total}')
         report += [f'    unmatched: {u[:60]}' for u in unmatched]
+    # scene titles live in hub scripts too, so this pass covers every entry, ported or not
+    table, swapped, missed = po_table(pc / 'po' / 'translation.po'), 0, set()
+    table[title_key('ラストエピソード')] = 'Last Episode'  # Vita-only bonus scene; the PC has no title for it
+    for src in sorted(allscr.glob('[0-9][0-9][0-9][0-9].bin')):
+        done = out / src.name  # this run's output only: an older run's titles are English already
+        data, n, miss = port_titles((done if src.name in written else src).read_bytes(), table)
+        if n:
+            done.write_bytes(data)
+        swapped, missed = swapped + n, missed | set(miss)
+    report += [f'titles: {swapped} swapped'] + [f'    title missed: {t}' for t in sorted(missed)]
+    print(f'titles: {swapped} swapped, {len(missed)} distinct missed')
     (out / 'report.txt').write_text('\n'.join(report) + '\n', encoding='utf-8', errors='backslashreplace')
     print(f'{len([r for r in report if not r.startswith(" ")])} scenes, '
           f'{done_all}/{total_all} lines translated ({done_all / max(total_all, 1):.1%}); see {out / "report.txt"}')

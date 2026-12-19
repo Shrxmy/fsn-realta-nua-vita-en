@@ -23,17 +23,20 @@ def read_entries(buf):
     out = []
     for i in range(n):
         sect, ofs, upper, size = struct.unpack_from('<HHHH', buf, 8 + i * 8)
-        # sizeRaw is only the low 16 bits; the sector bound says how many 64K blocks sit above it
-        real = (upper - 1) // 0x20 * 0x10000 + size
         start = base + sect * 0x800 + ofs
-        out.append(buf[start:start + real])
+        out.append(buf[start:start + real_size(ofs, upper, size)])
     return out
 
 
+def real_size(ofs, sectors, low):
+    """The header keeps only the low 16 bits of a size, plus how many 2K sectors the entry touches.
+    One 64K step is 32 sectors, so exactly one candidate ends in the stated sector."""
+    return next(n for n in range(low, low + 0x1000000, 0x10000) if -(-(ofs + n) // 0x800) == sectors)
+
+
 def size_fits(ofs, n):
-    """True if the header's (sector bound, low 16 bits) pair decodes back to exactly n."""
-    upper = -(-(ofs % 0x800 + n) // 0x800)
-    return (upper - 1) // 0x20 * 0x10000 + (n & 0xFFFF) == n
+    """True if the header's (sector count, low 16 bits) pair decodes back to exactly n."""
+    return real_size(ofs % 0x800, -(-(ofs % 0x800 + n) // 0x800), n & 0xFFFF) == n
 
 
 def build(entries):
