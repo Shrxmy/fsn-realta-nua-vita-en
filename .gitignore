@@ -1,0 +1,15 @@
+# Game data never goes in this repo.
+*.mrg
+*.hed
+*.nam
+*.mzx
+*.mzp
+*.xp3
+*.ks
+*.bin
+*.cpk
+*.at9
+*.mp4
+*.vpk
+*.pkg
+__pycache__/
