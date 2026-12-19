@@ -1,4 +1,5 @@
-"""Self-check for mrgd.build/read_entries; needs no game data.  python -I test_mrgd.py"""
+"""Self-check for mrgd.build/read_entries; needs no game data.  python tests/test_mrgd.py"""
+import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))  # the modules live in tools/
 from mrgd import build, read_entries
 
 # Sizes around the 64K boundaries are where the header encoding gets ambiguous.

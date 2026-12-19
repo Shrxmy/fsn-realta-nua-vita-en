@@ -1,4 +1,5 @@
-"""Round-trip self-check for mzp.py on real MZPs: python test_mzp.py <hunex_tools> <dir of .mzp + extractor .png>."""
+"""Round-trip self-check for mzp.py on real MZPs: python tests/test_mzp.py <hunex_tools> <dir of .mzp + extractor .png>."""
+import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))  # the modules live in tools/
 import sys
 from pathlib import Path
 from PIL import Image

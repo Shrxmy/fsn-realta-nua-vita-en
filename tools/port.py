@@ -534,7 +534,7 @@ def main(allscr, pc, out, pattern='*'):
     allscr, pc, out = Path(allscr), Path(pc), Path(out)
     out.mkdir(parents=True, exist_ok=True)
     report, done_all, total_all, written = [], 0, 0, set()
-    manual = load_manual(Path(__file__).with_name('manual.tsv'))
+    manual = load_manual(Path(__file__).parent.parent / 'translation' / 'manual.tsv')
     scenes = resolve(allscr, pc)
     if stale := set(manual) - {entry for entry, _ in scenes}:
         sys.exit(f'manual.tsv names scenes that are not ported: {sorted(stale)}')

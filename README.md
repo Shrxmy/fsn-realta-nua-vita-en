@@ -1,64 +1,144 @@
-# fsn-tl
+# Fate/stay night [Réalta Nua] — PS Vita English Patch
 
-Tools for an English fan translation of the Japanese PS Vita release of
-**Fate/stay night [Réalta Nua]** (PCSG00122), built by moving the existing PC
-Ultimate Edition English script onto the Vita's HuneX engine.
+A fan translation of the Japanese PS Vita release of **Fate/stay night
+[Réalta Nua]** (PCSG00122). It puts the Beast's Lair *Ultimate Edition*
+English script into the Vita version, so you can read it on the handheld with
+the Vita's voice acting, art and presentation.
 
-**Status:** every line of the script has English (79,193 of 79,193) and it plays in Vita3K; play-testing now. Config screens and in-game notices are in English; other menu art is in progress. See [PROGRESS.md](PROGRESS.md).
+**Status:** every line of the story has English (79,193 of 79,193), the menus
+are redrawn in English, and the whole thing plays in Vita3K. Real-hardware
+testing is underway. **Not released yet:** I'm asking the Ultimate Edition team
+for permission first.
 
-![Prologue Day 1 in English](docs/m2-prologue-day1.png)
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/saber-prologue.png" alt="Saber: I ask of you. Are you my Master?"></td>
+    <td width="50%"><img src="docs/sakura-beat-line.png" alt="Sakura on the walk home"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The prologue's opening flash-forward</sub></td>
+    <td align="center"><sub>Story text, with a line written for the Vita ("So she says.")</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/config-menu.png" alt="The Config menu in English"></td>
+    <td><img src="docs/load-menu.png" alt="The load menu with English save previews"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Config menu, redrawn in English</sub></td>
+    <td align="center"><sub>Save previews show the English text</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/m2-prologue-day1.png" alt="Prologue day 1 in English"></td>
+    <td><img src="docs/m1-hello-english.png" alt="The first English line running on the Vita engine"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Prologue, day 1</sub></td>
+    <td align="center"><sub>Where it started: the first English line on the Vita engine</sub></td>
+  </tr>
+</table>
 
 ## Why this exists
 
-*Fate/stay night [Réalta Nua]* came out on PS Vita in 2012 in Japan only, and never got an official English release on the handheld.
+*Fate/stay night [Réalta Nua]* came out on PS Vita in 2012, in Japan only. It
+never got an English release on the handheld.
 
-Most English readers play PC *Réalta Nua* with the Beast's Lair community's fan "Ultimate Edition" English patch. It's excellent, though setting it up can be fiddly—guides tell you to switch Windows to a Japanese locale or use locale tools, and install paths can cause trouble. The official 2024 Steam release, *Fate/stay night REMASTERED*, also launched with a badly broken English script; it was patched later, but left many fans wanting other options.
+Most English readers play the PC version with the Beast's Lair fan
+"Ultimate Edition" patch. It's an excellent translation, but setting it up can
+be fiddly (guides tell you to switch Windows to a Japanese locale), and the
+official 2024 Steam release, *Fate/stay night REMASTERED*, launched with a
+badly broken English script. It was fixed later, but it left a lot of fans
+wanting another way to read it.
 
-A great English script already exists in the Ultimate Edition, so the idea was simple: bring it to the Vita version so people can play it on the handheld, in the Vita's own presentation. Others have tried English on the Vita before, and this project builds on their groundwork (credited below).
+A great English script already existed, so the idea was simple: bring it to
+the Vita. Others tried English on the Vita before, and this project builds on
+their groundwork (see Credits).
 
-Personally, I just love the PS Vita and I love *Fate*. I wanted to see this exist, so I made it.
+Honestly, I just love the PS Vita and I love *Fate*. I wanted this to exist,
+so I made it.
 
-## What was translated, and how (transparency)
+## What was translated
 
-- **Story text:** Almost every line comes straight from the Ultimate Edition English script, unchanged in wording. I did not rewrite their translation.
-- **Pacing:** The Vita sometimes breaks sentences into pieces at different points than the PC does, so some sentences are split or joined to fit the Vita's pacing. The words stay the same.
-- **Hand-translated lines:** About 160 lines exist on the Vita with no English in the PC script (short dramatic beat lines, a few console-only lines, or lines folded into neighbouring sentences), or had their English land one line off. I translated these by hand, trying to match the Ultimate Edition's style and the original Japanese tone. Every one of them is listed openly in `manual.tsv` (plus a handful inside `port.py`) so anyone can check or improve them.
-- **Menus and screens:** Menu and system screens were redrawn in English. When an English label was too long, I used a shorter translation with the same meaning instead of a smaller font.
-- **Left in Japanese:** The small pink hint bubbles are left in Japanese on purpose (even the earlier PS2 fan translation left those alone).
-- **Known limit:** Some lines shown in red in Japanese currently appear in white in English.
-- **All-ages content:** Content stays the same as the all-ages Vita release; no adult content is added back.
-- **No game files & permissions:** Nothing from the game is included in this repository; the patch only works on your own copy. I will ask the Ultimate Edition team for permission before any public release.
+- **Story:** almost every line is the Ultimate Edition script, word for word.
+  Some sentences are split or joined where the Vita breaks them differently.
+- **Written for the Vita:** 62 lines have no English in the PC script (mostly
+  Nasu's short beat lines like 「と。」, plus a few console-only lines), so I
+  translated them by hand in the same style. Another 87 are UE lines re-split
+  or moved to the line they belong to.
+- **Menus:** the Config screens, button help, character voice list and
+  in-game notices are redrawn in English. When a label was too long, it got a
+  shorter translation instead of a smaller font.
+- **Left in Japanese on purpose:** the small pink hint bubbles (the PS2 fan
+  translation left these too).
+- **Content:** all-ages, the same as the Vita release. Nothing is added back.
 
-## What's here
-| File | Does |
-|---|---|
-| `mrgd.py` | Unpack / rebuild `allscr.mrg` (HuneX `mrgd00` container of MZX-compressed scripts). A no-op rebuild is byte-identical. |
-| `xp3.py` | List / extract KiriKiri XP3 archives (the PC release). Standard library only. |
-| `port.py` | Move the PC English onto every Vita scene: pairs scenes (exact name, or name suffix + shared text), fuzzy-matches Vita JP to PC JP, then takes the EN line from the same `*page` slot. Writes a report of what didn't match. |
-| `test_mrgd.py` | Container round-trip self-check, no game data needed: `python test_mrgd.py` |
-| `mzp.py` | MZP image (indexed UI art) to PNG and back. |
-| `lz.py` | MZX compressor that really compresses, so edited art fits its old slot. Follows the original encoder's habits the Vita's decoder depends on (see the docstring: e.g. the ring of recent words isn't cleared between tiles on hardware). |
-| `ui.py` | Redraws Japanese UI labels in English in the game's glow style. |
-| `fonts.py` | Pulls Pop's and Rounded's wide Latin letters inside Mincho's right edge, so the game stops clipping them; each keeps its own style. |
-| `allpac.py` | Writes a new entry into `allpac.mrg` **in place** (the game preloads UI parts as one block, so entries can't move); `restore` undoes it. |
-| `jump.py` | Builds a test-only `allscr.mrg` where New Game jumps straight to any scene number, scene-name glob, or `debug` (`*debug_mode` menu). |
-| `test_mzp.py`, `test_lz.py` | Round-trip and decoder-rule checks against real UI art: `python test_lz.py <PS-HuneX_Tools> <dir of .mzp>` |
+Every hand-made line is listed, with its Japanese, in
+**[docs/translations.md](docs/translations.md)**.
 
-`mrgd.py` uses the MZX codec from [PS-HuneX_Tools](https://github.com/Hintay/PS-HuneX_Tools);
-pass the path to a clone of it as the first argument.
+### Known issues
 
-```sh
-python -I mrgd.py <PS-HuneX_Tools> unpack  allscr.mrg out/
-python -I mrgd.py <PS-HuneX_Tools> replace allscr.mrg edited/ allscr.new.mrg
-```
+- Lines that are red in Japanese show in white.
+- Some menu art is still Japanese (the title screen's hint bar, a few
+  save-screen parts).
 
-## No game files
-This repo holds tools and notes only. It will never contain game data, and the
-eventual patch will ship as diffs that only apply to your own copy of the game.
+## Installing (once released)
+
+You'll need a hacked Vita with the rePatch plugin, and your own copy of the
+game (PCSG00122, version 1.00, no update). The patch never contains game
+files: you copy 7 files from your own game to a PC, run `apply.bat` (or
+`apply.sh` on macOS/Linux), and it turns them into a `rePatch` folder for
+`ux0:`. Full steps are in [release/README.txt](release/README.txt).
 
 ## Credits
-- Waku_Waku, Hintay, Nanashi3, Quibi: [PS-HuneX_Tools](https://github.com/Hintay/PS-HuneX_Tools) (MIT), the format specs and MZX codec everything here stands on
-- Ross Schlaikjer: [mangetsu](https://github.com/rschlaikjer/mangetsu), HuneX tooling for Tsukihime Remake
-- The Beast's Lair Ultimate Edition team: the English script this project will use (permission to be asked before any release)
-- waterflame321 and Remonade: the earlier Vita insertion attempts ([Beast's Lair thread 7839](https://forums.nrvnqsr.com/showthread.php/7839))
-- Alyinghood: [fsnrnue-multiplatform](https://github.com/Alyinghood/fsnrnue-multiplatform), the KiriKiri Vita port
+
+- **The Beast's Lair Ultimate Edition team:** the English translation this
+  whole project is built on
+- **Waku_Waku, Hintay, Nanashi3, Quibi:**
+  [PS-HuneX_Tools](https://github.com/Hintay/PS-HuneX_Tools) (MIT), the format
+  specs and MZX codec everything here stands on
+- **Ross Schlaikjer:** [mangetsu](https://github.com/rschlaikjer/mangetsu),
+  HuneX tooling for Tsukihime Remake
+- **waterflame321 and Remonade:** the earlier Vita English attempts
+  ([Beast's Lair thread 7839](https://forums.nrvnqsr.com/showthread.php/7839))
+- **Alyinghood:** [fsnrnue-multiplatform](https://github.com/Alyinghood/fsnrnue-multiplatform),
+  the KiriKiri Vita port
+- **Joshua MacDonald:** [xdelta](https://github.com/jmacd/xdelta), which the
+  patch uses
+
+*Fate/stay night [Réalta Nua]* is © TYPE-MOON. This is an unofficial fan
+project; please support the official releases.
+
+## For developers
+
+```
+tools/        the Python tools (Python 3 + Pillow)
+tests/        self-checks
+translation/  manual.tsv: the hand-written lines, checked against the Japanese
+release/      the patch kit's apply scripts and readme
+docs/         screenshots and the line-by-line translation list
+```
+
+| Tool | Does |
+|---|---|
+| `tools/port.py` | Moves the PC English onto every Vita scene: pairs scenes, matches the Vita Japanese to the PC Japanese, takes the English from the same spot, and lines up pages where the PC merged or split lines. Applies `translation/manual.tsv` and reports anything left over. |
+| `tools/mrgd.py` | Unpacks and rebuilds `allscr.mrg` (HuneX `mrgd00` container of MZX-compressed scripts). A no-op rebuild is byte-identical. |
+| `tools/xp3.py` | Lists and extracts KiriKiri XP3 archives (the PC release). |
+| `tools/mzp.py`, `tools/lz.py` | MZP UI images to PNG and back, with an MZX compressor that really compresses so edited art fits its old slot. |
+| `tools/ui.py` | Redraws Japanese UI labels in English in the game's glow style. |
+| `tools/fonts.py` | Pulls the Pop and Rounded fonts' wide Latin letters in so the game stops clipping them. |
+| `tools/allpac.py` | Writes an entry into `allpac.mrg` in place (the game preloads UI parts as one block); `restore` undoes it. |
+| `tools/jump.py` | Test-only build where New Game jumps straight to any scene. |
+
+The MZX codec comes from a clone of
+[PS-HuneX_Tools](https://github.com/Hintay/PS-HuneX_Tools), passed as the
+first argument:
+
+```sh
+python -I tools/mrgd.py <PS-HuneX_Tools> unpack  allscr.mrg out/
+python -I tools/port.py <vita scripts> <pc scripts> <out>
+python -I tools/mrgd.py <PS-HuneX_Tools> replace allscr.mrg out/ allscr.new.mrg
+python tests/test_mrgd.py
+```
+
+This repo holds tools and notes only, and never game data.

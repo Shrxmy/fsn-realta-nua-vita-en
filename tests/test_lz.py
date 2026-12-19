@@ -1,4 +1,5 @@
-"""Self-check for lz.py: python test_mzx.py <hunex_tools> <dir of .mzp>. Every tile must decode back exactly."""
+"""Self-check for lz.py: python tests/test_lz.py <hunex_tools> <dir of .mzp>. Every tile must decode back exactly."""
+import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))  # the modules live in tools/
 import struct
 import sys
 import time
