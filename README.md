@@ -18,7 +18,7 @@ Ultimate Edition English script onto the Vita's HuneX engine.
 | `mzp.py` | MZP image (indexed UI art) to PNG and back. |
 | `lz.py` | MZX compressor that really compresses, so edited art fits its old slot. Follows the original encoder's habits the Vita's decoder depends on (see the docstring: e.g. the ring of recent words isn't cleared between tiles on hardware). |
 | `ui.py` | Redraws Japanese UI labels in English in the game's glow style. |
-| `fonts.py` | Gives the Pop and Rounded fonts Gothic's Latin glyphs (theirs get clipped in play). |
+| `fonts.py` | Pulls Pop's and Rounded's wide Latin letters inside Mincho's right edge, so the game stops clipping them; each keeps its own style. |
 | `allpac.py` | Writes a new entry into `allpac.mrg` **in place** (the game preloads UI parts as one block, so entries can't move); `restore` undoes it. |
 | `test_mzp.py`, `test_lz.py` | Round-trip and decoder-rule checks against real UI art: `python test_lz.py <PS-HuneX_Tools> <dir of .mzp>` |
 
