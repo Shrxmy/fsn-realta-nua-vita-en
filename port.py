@@ -18,9 +18,9 @@ import textwrap
 import unicodedata
 from pathlib import Path
 
-# Half-width columns per Vita text line. 54 overflowed in play-testing: the engine re-wrapped
-# "...ever patted my" on its own, so its limit is a bit tighter than the box looks. 50 leaves slack.
-WIDTH = 50
+# Half-width columns per Vita text line. A ruler test shows the engine hard-breaks at 55, but a
+# 54-column line ("...ever patted my") still got re-wrapped by it in play-testing, so keep 2 spare.
+WIDTH = 53
 LABEL = re.compile(r'\*[A-Za-z_]\w*(\||$)')
 VITA_TEXT = re.compile(r'(_(?:ZM[0-9a-f]{5}|MSA2|MSAD)\()(\^*)(.*?)((?:@[a-z])*)$', re.S)
 DOUBLE = '\x02'  # joins the two halves of simultaneous speech (PC @doublecolumn, Vita @u..^@l..)
@@ -92,8 +92,9 @@ def to_vita(en):
     s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode()  # é -> e; the font is ASCII-only
     # PC sometimes pads with dozens of spaces to push text right; keep at most half a line of that
     indent = min(len(s) - len(s.lstrip(' ')), WIDTH // 2)
-    lines = textwrap.wrap(s.strip(), WIDTH - indent, break_long_words=False) or ['']
-    return re.sub(DASH + '+', lambda m: vita_dash(m.group()), ' ' * indent + '^'.join(lines))
+    # only the first line carries the indent; continuation lines start at the margin
+    lines = textwrap.wrap(s.strip(), WIDTH, initial_indent=' ' * indent, break_long_words=False) or ['']
+    return re.sub(DASH + '+', lambda m: vita_dash(m.group()), '^'.join(lines))
 
 
 def port_scene(vita, jp_ks, en_ks):
