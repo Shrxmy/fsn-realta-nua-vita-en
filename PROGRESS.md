@@ -8,7 +8,8 @@ Rule: every session ends with something visible in Vita3K or a number going up.
 - [x] **M3 Playable prologue** - 2026-12-20: all 3 prologue days ported (2318/2318 lines). Word-wrap tuning waits on a human read-through.
 - [ ] **M4 Full script** - every route auto-aligned; report of unmatched lines shrinks to zero
   - 2026-12-20: **719/744 scenes, 78596/78707 lines (99.9%)**; full build (`allscr.mrg` 7.2 -> 10.0 MB) boots and plays in Vita3K. Simultaneous speech (`@doublecolumn` <-> `@u..^@l..`) and the Vita-only Tiger Dojo prompt handled. Wrap set to 52 cols: ruler test says the engine hard-breaks at 55, but 53- and 54-col lines spilled in play-testing (cursor room).
-  - Left: 111 unmatched lines (mostly poem/chant fragments laid out differently per platform). 22 unpaired Vita scenes have no dialogue at all. Real gaps: entries `0119` (204 lines) and `0315` (282 lines), the console's all-ages rewrites of PC adult scenes; no English exists, they need a fresh translation.
+  - 2026-12-20 (later): **722 scenes, 79089/79193 lines.** The console-only scenes turned out to be PC text after all: `0119` is the all-ages cut of `セイバールート十一日目-00` and `0315` a copy of `桜ルート四日目-10`, so `resolve()` now lets leftovers reuse any PC script by shared text. The matcher also stops dropping sentences when one Vita line joins several PC lines (~100 lines in 67 scenes, e.g. Archer's 'zanshin' speech had lost its first half): a contained PC line counts as a match and the Vita line absorbs its unpaired neighbours, capped by length so PC repeats aren't said twice. Hand translations for the 7 Vita-only lines in 0119/0315 live in `FIXED`. Checked in Vita3K via a 0119 jump build.
+  - Left (old note): 111 unmatched lines (mostly poem/chant fragments laid out differently per platform). 22 unpaired Vita scenes have no dialogue at all. (`0119`/`0315` since solved, see above.)
 - [ ] **M5 Graphics** - menus, title cards, choice images; proportional/bolder font (eboot text renderer)
   - 2026-12-20: pipeline proven in Vita3K. Menu text is all images (`allpac.mrg` UI groups 1-43), patched in place.
     - Done: every Config page (`CONF_PARTS`), checked tab by tab in Vita3K; in-game notices, banners, zoom keys and name tags (`DISP_PARTS`). MENU/TITLE art was already English.
@@ -36,7 +37,7 @@ Rule: every session ends with something visible in Vita3K or a number going up.
 - Backups: JP script `Work/FSN/allscr.mrg`; allpac originals `image/allpac.orig/` (`allpac.py restore`); fonts `image/font.orig/`.
 - Rebuild: `port.py` -> `mrgd.py replace` (script); `ui.py` per UI group -> `allpac.py put` (art); `fonts.py <tools> Work/FSN/fonts/src Work/FSN/fonts` (fonts; `src` holds the original got/sei/mar/pop files).
 - The user play-tests in their own Vita3K; test in a separate instance, kill only your own PID, and ask before overwriting files they're reading.
-- Next, in order: (1) fresh translation for `0119` (204 lines) and `0315` (282 lines) + clean up the 111 unmatched lines (reviewable via `jump.py`); (2) remaining UI groups with JP art (`SAVE_PARTS` etc.); (3) M6 packaging: xdelta + rePatch, real-hardware test; ask the UE team before release.
+- Next, in order: (1) the last 104 unmatched lines (mostly chant/poem fragments and dash-only screams; `report.txt` lists them, `jump.py` shows them in-game), by hand into `FIXED` where they carry meaning; (2) remaining UI groups with JP art (`SAVE_PARTS` etc.); (3) M6 packaging: xdelta + rePatch, real-hardware test; ask the UE team before release.
 
 ## Not doing
 - 18+ content restoration.

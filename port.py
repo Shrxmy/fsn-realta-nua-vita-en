@@ -26,8 +26,25 @@ LABEL = re.compile(r'\*[A-Za-z_]\w*(\||$)')
 VITA_TEXT = re.compile(r'(_(?:ZM[0-9a-f]{5}|MSA2|MSAD)\()(\^*)(.*?)((?:@[a-z])*)$', re.S)
 DOUBLE = '\x02'  # joins the two halves of simultaneous speech (PC @doublecolumn, Vita @u..^@l..)
 
-# Vita-only system lines with no PC source; translated by hand.
-FIXED = {'この先はタイガー道場です。アドバイスを受けますか？': 'Ahead lies the Tiger Dojo. Will you seek its advice?'}
+# Vita-only lines with no PC source, translated by hand; story lines lead with the PC's 2-space indent.
+# Keyed after norm(), which drops the Vita's private dash glyphs and the ^ breaks, and only ever
+# applied to lines the PC can't supply.
+FIXED = {
+    'この先はタイガー道場です。アドバイスを受けますか？': 'Ahead lies the Tiger Dojo. Will you seek its advice?',
+    # 0119, the all-ages cut of Saber Day 11
+    'そのような覚悟は出来ている。': '  She was ready for that.',
+    '―――いや。': "  [line2]That's not it.",
+    '振り向く。': '  I turn around.',
+    '外に出た。': '  I went outside.',
+    '何か考えがあっての事じゃない。': "  Not because I had anything in mind.",
+    'ただ、決断をするために何かきっかけがほしくて、あてもなく足を進めた。':
+        '  I just wanted something, anything, to push me into a decision, so I kept walking with nowhere to go.',
+    # 0315, Saber's first briefing (Sakura route copy)
+    '聖杯戦争に勝利したマスターは、サーヴァントを介して聖杯を手に入れる。その後、サーヴァントは見返りとして望みを叶える。'
+    'それがサーヴァントとマスターの関係です、シロウ」':
+        '  The Master who wins the Holy Grail War obtains the Grail through their Servant. In return, the Servant '
+        'has their own wish granted. That is the bond between a Servant and a Master, Shirou."',
+}
 
 
 def pc_pages(path):
@@ -73,6 +90,7 @@ ASCII = {'‘': "'", '’': "'", '“': '"', '”': '"', '…': '...', '—': '-
          ';': ',', '@': 'at', '^': '', '<': '(', '>': ')', '\u3000': '  '}
 
 
+FIXED_KEYS = {norm(k): v for k, v in FIXED.items()}
 DASH = '\x01'  # placeholder for one full-width dash unit while wrapping (2 columns)
 
 
@@ -109,20 +127,25 @@ def port_scene(vita, jp_ks, en_ks):
     jp_keys = [norm(jp[pi][1][li]) for pi, li in slots]
     vita_keys = [norm(m.group(3)) for _, m in lines]
 
+    def score(a, j):  # a PC line the Vita line contains is a full match, the longest one first (the Vita joined lines)
+        v, p = vita_keys[a], jp_keys[j]
+        return 1.0 + len(p) / 1e4 if len(p) > 1 and p in v else difflib.SequenceMatcher(None, v, p).ratio()
+
     # Vita line k -> PC slot; exact runs first, then fuzzy pairs inside each changed block.
     match = {}
     sm = difflib.SequenceMatcher(None, vita_keys, jp_keys, autojunk=False)
     for tag, a0, a1, b0, b1 in sm.get_opcodes():
         if tag == 'equal':
             match.update({a0 + k: b0 + k for k in range(a1 - a0)})
-        elif tag == 'replace' and a1 - a0 == b1 - b0:  # same shape: the lines were just reworded
-            match.update({a0 + k: b0 + k for k in range(a1 - a0)})
+        elif tag == 'replace' and a1 - a0 == b1 - b0 and not any(
+                len(jp_keys[b0 + k]) > 1 and jp_keys[b0 + k] in vita_keys[a]
+                for k in range(a1 - a0) for a in range(a0, a1) if a != a0 + k):  # else the block is shifted
+            match.update({a0 + k: b0 + k for k in range(a1 - a0)})  # same shape, lines just reworded
         elif tag == 'replace':
             b = b0
             for a in range(a0, a1):
-                ratio = lambda j: difflib.SequenceMatcher(None, vita_keys[a], jp_keys[j]).ratio()
-                best = max(range(b, b1), default=None, key=ratio)
-                if best is not None and ratio(best) > 0.6:
+                best = max(range(b, b1), default=None, key=lambda j: score(a, j))
+                if best is not None and score(a, best) > 0.6:
                     match[a], b = best, best + 1
 
     # PC slot -> EN text, page by page; pages with a different EN line count fill slots in order.
@@ -133,12 +156,37 @@ def port_scene(vita, jp_ks, en_ks):
             en_of[(pi, li)] = el[li] if len(el) == len(jl) else (
                 ' '.join(el[li:]) if li == len(jl) - 1 else el[li] if li < len(el) else '')
 
+    # A Vita line that joins several PC lines also takes its unpaired neighbours' English.
+    def inside(j, k):  # most of PC line j shows up in Vita line k (the console touched up merged lines)
+        p = jp_keys[j]
+        hits = difflib.SequenceMatcher(None, p, vita_keys[k], autojunk=False).get_matching_blocks()
+        return len(p) > 1 and sum(b.size for b in hits) >= 0.8 * len(p)
+
+    used, runs = set(match.values()), {}
+    for k, j in match.items():
+        lo = hi = j
+        if en_of[slots[j]].startswith(DOUBLE):  # simultaneous speech is already a pair
+            runs[k] = range(j, j + 1)
+            continue
+        # the length budget keeps a line the PC simply repeats from being said twice
+        room = 1.2 * len(vita_keys[k]) + 2 - len(jp_keys[j])
+        while lo > 0 and lo - 1 not in used and inside(lo - 1, k) and len(jp_keys[lo - 1]) <= room:
+            lo -= 1
+            room -= len(jp_keys[lo])
+        while hi + 1 < len(slots) and hi + 1 not in used and inside(hi + 1, k) and len(jp_keys[hi + 1]) <= room:
+            hi += 1
+            room -= len(jp_keys[hi])
+        used |= set(range(lo, hi + 1))
+        runs[k] = range(lo, hi + 1)
+
     unmatched = []
     for k, (ci, m) in enumerate(lines):
         if k in match:
-            cmds[ci] = m.group(1) + m.group(2) + to_vita(en_of[slots[match[k]]]) + m.group(4)
-        elif m.group(3).strip() in FIXED:
-            cmds[ci] = m.group(1) + m.group(2) + to_vita(FIXED[m.group(3).strip()]) + m.group(4)
+            en_text = ' '.join(t for t in (en_of[slots[j]].strip() if j != runs[k][0] else en_of[slots[j]].rstrip()
+                                           for j in runs[k]) if t)
+            cmds[ci] = m.group(1) + m.group(2) + to_vita(en_text) + m.group(4)
+        elif norm(m.group(3)) in FIXED_KEYS:
+            cmds[ci] = m.group(1) + m.group(2) + to_vita(FIXED_KEYS[norm(m.group(3))]) + m.group(4)
         else:
             unmatched.append(m.group(3))
     out = ';'.join(cmds).encode('cp932', 'surrogateescape')
@@ -224,6 +272,21 @@ def resolve(allscr, pc):
         if score[best] > 0.25:
             pairs[i] = best
             free.discard(best)
+    # Console rewrites can also split one PC script into two Vita scenes under unrelated names
+    # (0119 is the all-ages cut of セイバールート十一日目-00), so leftovers may reuse any PC script.
+    pc_keys = {}
+    for i, n in enumerate(names):
+        entry = allscr / f'{i + 3:04d}.bin'
+        if i in pairs or not entry.exists():
+            continue
+        vk = keys(m.group(3) for c in entry.read_bytes().decode('cp932', 'surrogateescape').split(';')
+                  if (m := VITA_TEXT.match(c)))
+        if not vk:
+            continue
+        pc_keys = pc_keys or {f: keys(t for _, ts in pc_pages(pc / 'jp' / f'{f}.ks') for t in ts) for f in files}
+        best = max(pc_keys, key=lambda f: len(vk & pc_keys[f]))
+        if len(vk & pc_keys[best]) / len(vk) > 0.5:  # real pairs score ~0.8, the runner-up under 0.1
+            pairs[i] = best
     return [(f'{i + 3:04d}.bin', pairs[i]) for i in sorted(pairs)]
 
 
