@@ -22,6 +22,7 @@ from pathlib import Path
 # Half-width columns per Vita text line. The engine hard-breaks at 55 (ruler test), but in play
 # 53-col lines still spill their last word or period, apparently room kept for the page cursor. 52 fits.
 WIDTH = 52
+ROWS = 12  # text box height; Japanese pages never pass it
 LABEL = re.compile(r'\*[A-Za-z_]\w*(\||$)')
 VITA_TEXT = re.compile(r'(_(?:ZM[0-9a-f]{5}|MSA2|MSAD)\()(\^*)(.*?)((?:@[a-z])*)$', re.S)
 DOUBLE = '\x02'  # joins the two halves of simultaneous speech (PC @doublecolumn, Vita @u..^@l..)
@@ -112,8 +113,55 @@ def to_vita(en):
     # PC sometimes pads with dozens of spaces to push text right; keep at most half a line of that
     indent = min(len(s) - len(s.lstrip(' ')), WIDTH // 2)
     # only the first line carries the indent; continuation lines start at the margin
-    lines = textwrap.wrap(s.strip(), WIDTH, initial_indent=' ' * indent, break_long_words=False) or ['']
+    lines = textwrap.wrap(s.strip(), WIDTH, initial_indent=' ' * indent, break_long_words=True) or ['']
     return re.sub(DASH + '+', lambda m: vita_dash(m.group()), '^'.join(lines))
+
+
+def width(s):
+    return len(s.encode('cp932', 'surrogateescape'))  # columns: full-width and dash glyphs take 2
+
+
+def place(rows, col, breaks, text):
+    """Lay one text command onto the box at (rows used, column). Returns (text, rows, col).
+    A command without a leading ^ continues on the current row, so ported English there is
+    rewrapped to start at that column (else the engine force-breaks it mid-word at its edge)."""
+    if not rows:
+        rows, col = 1, 0
+    if breaks:
+        rows, col = rows + len(breaks), 0
+    ours = '@' not in text and all(ord(ch) < 128 or 0xDC80 <= ord(ch) <= 0xDCFF for ch in text)
+    if col and ours:
+        pad = '\x03' * (col + 1)  # stands in for the occupied columns plus the joining space
+        lines = textwrap.wrap(pad + text.replace('^', ' ').lstrip(' '), WIDTH, break_long_words=True)
+        text = '^'.join([lines[0][len(pad):]] + lines[1:])
+        text = text if text.startswith('^') or not lines[0][len(pad):] else ' ' + text
+    segs = text.split('^')
+    rows += len(segs) - 1
+    col = width(segs[-1]) if len(segs) > 1 else col + width(segs[0])
+    return text, rows, col
+
+
+def paginate(cmds):
+    """English runs longer than the Japanese, so a page can outgrow the box and spill below it.
+    Only a _ZM message clears the box (_TPG0 just ends a page), so the line that would overflow
+    becomes a _ZM reusing its page's id (same read flag); the player already clicked past the
+    previous line (_WTKY), and the moved line drops its leading breaks to start on top."""
+    out, rows, col, zm = [], 0, 0, None
+    for c in cmds:
+        if c.startswith(('_TPG0(', '_TCM0(')):
+            rows = col = 0
+        elif m := VITA_TEXT.match(c):
+            if m.group(1).startswith('_ZM'):
+                zm = m.group(1)
+            text, r, k = place(rows, col, m.group(2), m.group(3))
+            if rows and r > ROWS and zm and not m.group(1).startswith('_ZM'):
+                text, r, k = place(0, 0, '', m.group(3).lstrip('^'))
+                c = zm + text + m.group(4)
+            else:
+                c = m.group(1) + m.group(2) + text + m.group(4)
+            rows, col = r, k
+        out.append(c)
+    return out
 
 
 def port_scene(vita, jp_ks, en_ks):
@@ -189,7 +237,7 @@ def port_scene(vita, jp_ks, en_ks):
             cmds[ci] = m.group(1) + m.group(2) + to_vita(FIXED_KEYS[norm(m.group(3))]) + m.group(4)
         else:
             unmatched.append(m.group(3))
-    out = ';'.join(cmds).encode('cp932', 'surrogateescape')
+    out = ';'.join(paginate(cmds)).encode('cp932', 'surrogateescape')
     return out, len(lines) - len(unmatched), len(lines), unmatched
 
 
