@@ -1,0 +1,159 @@
+# Hand translations for Vita lines the PC script cannot supply.
+# entry<TAB>line<TAB>crc32 of the normalised Japanese<TAB>English (PC conventions: 2-space indent, [lineN] dashes)
+0004.bin	224	d52bccdd	Debug Mode[line2]
+0016.bin	65	ae70353b	  So she says.
+0016.bin	66	537a4e98	  I only asked half in jest, but she answers with a completely straight face.
+0037.bin	15	90ba19f8	  We each bow in our own way, and breakfast begins.
+0047.bin	124	b412d5c1	  A sickening lurch.
+0048.bin	178	4dbd24b0	  Then, almost idly,
+0048.bin	179	d171d473	  the lance is lifted without ceremony, and then[line2]
+0048.bin	240	073d7c20	  ...Drip. Drip.
+0051.bin	242	98bad717	  Thud.
+0060.bin	309	ae70353b	  That's what she says.
+0060.bin	310	8a819efe	  Out of nowhere, Tohsaka comes out with something that makes no sense.
+0101.bin	128	538ab126	  She glares.
+0101.bin	129	36234573	  There's an indescribable, inscrutable reproach in Tohsaka's eyes.
+0128.bin	58	62f89c7d	  "[line4], ah."
+0137.bin	165	efc40cc8	  At my back as I run,
+0137.bin	166	70b3a9bb	 I hear the fight to the death begin.
+0156.bin	71	00dcead4	  "[line2] [line2]"
+0156.bin	72	cf50e853	  'Atlas.'
+0183.bin	163	2ec94ab0	  She sounds strangely hesitant.
+0187.bin	1	e4fcea4c	  ...is how she greets me.
+0187.bin	2	70b03b1c	  Tohsaka throws that strange question at me the moment I walk into her room.
+0217.bin	32	ae70353b	  Just that one word.
+0217.bin	33	91fcb165	  The old man says it with obvious displeasure, and it means nothing to me.
+0235.bin	115	8d27e984	  This is the end of Fate/stay night!
+0235.bin	116	6943a1df	  Thanks for not getting discouraged by the huge playtime and fighting your way through!
+0235.bin	117	930ebdbc	  Yeah, thank you so much for playing all the way here!
+0235.bin	118	7e7bd814	  We've kept you company through every Bad End, and now our job is over too.
+0237.bin	260	faea01ff	  'You and me, I bet we end up at the kill-or-be-killed stage.'
+0237.bin	261	d1ab64c1	  When she said that to me the day we met, I was honestly startled.
+0237.bin	312	af567f22	  ...This girl has her own peculiar sense of aesthetics.
+0237.bin	314	1a8e5b04	  That's what she's always saying.
+0238.bin	240	ae70353b	  So he says.
+0238.bin	241	2523a9eb	  The term he uses, in that emotionless voice, is an unusual one.
+0239.bin	158	23446fc4	  For some reason, Archer's voice sounds almost buoyant.
+0239.bin	160	38b1f9d6	  That's his firm reply.
+0239.bin	421	451cfe8e	  The foot that was driving in to corner Archer stops.
+0239.bin	422	bda74979	  [line1]Does he mean to settle it in a single instant?
+0239.bin	423	3cd23243	  Lancer, rooted firmly to the ground,
+0239.bin	424	f57e9227	  and the swordless Archer lock eyes.
+0243.bin	123	2cce6afa	  "SABEEEEEEE
+0243.bin	124	15cc8556	EEER[line2]!!!!!"
+0269.bin	135	1de82aab	  Thump.
+0283.bin	7	94aa4207	  Hey, what's going on[line2]whaaaaaaaaaa
+0283.bin	8	9ca859d8	aaat!?
+0292.bin	30	26099ae0	  On top of that, the girl even says――
+0292.bin	32	677563df	  ...and looks at me with a genuinely delighted smile.
+0314.bin	12	4c922e79	  A thin trickle runs down.
+0314.bin	13	aefede8d	  That dripping red streak is far too vivid.
+0327.bin	95	d61dfd1c	  Comments like that.
+0327.bin	97	d61dfd1c	  And that.
+0327.bin	99	d61dfd1c	  And that.
+0327.bin	102	d61dfd1c	  And that.
+0327.bin	104	d61dfd1c	  And so on.
+0337.bin	21	b0106b7a	  It squeals and chitters.
+0340.bin	66	f864590f	  "[line5]......!!!!"
+0366.bin	264	13952b59	  The cursed arm thrust out to seize his heart,
+0366.bin	265	3a2cc8c8	  and the priest's Black Keys cross paths.
+0395.bin	48	97884466	  The thing that did it,
+0395.bin	49	02b3ac68	  and yourself, for looking the other way[line1]
+0395.bin	50	a8016d3d	  can you truly forgive them?
+0417.bin	38	ae70353b	  That's what comes out of my mouth.
+0417.bin	39	00de56f3	  It's the first thing my head manages, now that it's finally up to speed.
+0432.bin	80	813949a9	  A soft giggle.
+0463.bin	88	43d3a885	  She said she would trust me with her life.
+0473.bin	78	d483dc04	  ...There's no way I could answer that.
+0473.bin	79	6f6d7c69	  Good and evil mean nothing to me now.
+0475.bin	13	0467b8c5	  "[line1]
+0475.bin	14	1327620a	Pro
+0475.bin	15	bd6598b6	jection,
+0475.bin	16	04034509	 st
+0475.bin	17	cb44bbdf	art."
+0481.bin	109	79d37bb8	  Boom.
+0520.bin	26	26099ae0	  On top of that, the girl even says――
+0520.bin	28	677563df	  ...and looks at me with a genuinely delighted smile.
+0529.bin	117	56a61ecb	  Those days.
+0529.bin	118	68b684b3	  I just never had the room to wonder whether they were fun.
+0531.bin	374	88890f64	  The boy had said[line1]
+0531.bin	375	abce70e2	  that he didn't want to see people die for nothing.
+0574.bin	74	2e54021e	  The words drop out of her.
+0574.bin	75	13eca3cd	  Tohsaka's voice is flat, empty of feeling.
+0576.bin	36	2e54021e	  The words drop out of her.
+0576.bin	37	13eca3cd	  Tohsaka's voice is flat, empty of feeling.
+0580.bin	16	ae70353b	  That's what she says.
+0580.bin	17	8a819efe	  Out of nowhere, Tohsaka comes out with something that makes no sense.
+0587.bin	71	6a2d5178	  Flatly.
+0587.bin	72	787a606f	  Mitsuzuri Ayako says it the way you'd smile at a rival.
+0590.bin	88	76af99c2	  Just like that.
+0590.bin	89	8d1caef9	  Fuji-nee says it as though it's already been decided.
+0613.bin	92	0b197931	  And into that opening[line1]
+0613.bin	93	0b769435	  a soft thud.
+0613.bin	94	474b29ba	  A dagger sinks in, as easily as a foot leaving its print in fresh snow.
+0634.bin	71	ae70353b	  Simple as that.
+0634.bin	72	bd376122	  She's locked in a staring contest with the fridge as she says it, matter-of-factly.
+0641.bin	16	9b12e18b	  "Help me."
+0641.bin	17	39778728	  Being unable to save someone begging to be saved scared me more than anything, and hurt more than anything.
+0641.bin	43	b5f0fb57	  "Sure, there are people who put others first.
+0641.bin	44	48c3304c	   But you're something 'special' that can't be put on the scale. You're the scale itself. And yet you'd break that scale to save some stranger who means nothing to you?
+0654.bin	138	00000000	
+0671.bin	205	b0ec8f19	  For just a moment,
+0671.bin	206	04887397	  he knits his brow, once, bitterly.
+0673.bin	549	79428f4a	  Shunk.
+0675.bin	72	a82b17f5	  Bzzzzzzt.
+0680.bin	61	4784d7ab	  A prickle of dread.
+0680.bin	62	eb4ee467	  She shudders at the chill that races along the nape of her neck.
+0680.bin	135	fb7f81db	  Squelch, squelch, squish.
+0687.bin	57	3ecaacd9	  My teeth grind together.
+0687.bin	58	84673967	  I endure the pain digging into my shoulder and fix my eyes on the shadow before me.
+0703.bin	39	00000000	  "............
+0703.bin	40	b1dddf6e	It was sloppy."
+0727.bin	37	840cd237	  [line1]Come to me.
+0727.bin	38	35ec2d1c	  [line1]Come to me, it says.
+0367.bin	242	75cbfced	
+0367.bin	249	9273d1ea	
+0367.bin	258	604e0ae2	
+0367.bin	265	b4267c5e	
+0367.bin	291	75cbfced	
+0367.bin	298	b4267c5e	
+0553.bin	173	79517f1a	
+0572.bin	0	c47a222e	  ...I can't move from here.
+0572.bin	1	dc3ca674	  'If you can, try to run away.'
+0572.bin	2	ef68f06d	  I'm not obedient enough to just nod along to words like that.
+0016.bin	23	a1f87890	   He doesn't like to hide things, so it's best if he just comes out with any complaints he has."
+0016.bin	24	ae70353b	  That's what I tell her.
+0051.bin	148	94dd65f1	  Saber runs. Her raincoat comes off, and for a second my vision is blocked.
+0051.bin	149	19ab6af3	  Saber, racing to the spot where Berserker will land,
+0051.bin	150	3c610677	  and Berserker, plunging down in a whirlwind, arrive at exactly the same moment.
+0122.bin	473	b19b71c9	  I close my eyes and take stock of my condition.
+0122.bin	474	d9d5990f	  ...I can still use the strengthening spell just fine.
+0122.bin	475	970714f2	  But this lethargy weighing on my whole body, this sluggishness like I'm underwater, is clearly because my "overall ability" has degenerated.
+0161.bin	65	62bb7d28	  They close in around us: me down on one knee, and Saber holding her sword up to protect me.
+0310.bin	395	c3bf72ed	  My feet, already headed for the exit, stop dead.
+0315.bin	142	88f05a7b	  "...Hold on, Saber. You said any means possible, right? Does that mean you don't care what measures you take to win the war?
+0315.bin	143	3fd60091	   For example[line2]"
+0319.bin	147	9acbd77a	  "...Hold on, Saber. You said any means possible, right? Does that mean you don't care what measures you take to win the war?
+0319.bin	148	3fd60091	   For example[line2]"
+0379.bin	32	5cd336a7	  "It hurts," she cries.
+0379.bin	33	3963c1fe	  She keeps appealing to the indifferent world outside, to a world that won't understand, about her misfortune.
+0482.bin	4	16c1b2b6	  Herself, as she is right now.
+0482.bin	5	77c864e7	  Herself, soaked in Tohsaka's blood; herself, stained black; the black shadow tied to her. Half-mad, she hates all of it with everything she has.
+0483.bin	52	3eeac175	  Right, dying's not possible. The crumbling body. It's painful. Nothing but pain. The five hundred years were filled with pain. Pain filled the whole life. So what's so bad about seeking eternity?
+0483.bin	53	3428b3d1	 Suffering without satisfaction. Can't disappear without leaving anything behind. The Holy Grail is right there. Grant the wish. The answer being "not wanting to die". The wish will come true on top of the cliff. But it's impossible with this body. This short distance is nothing compared to five hundred years. So why is it so far away[line8]!!!!?
+0587.bin	63	6f8cd21d	   People call that kind of guy a good-for-nothing."
+0587.bin	64	77e9d565	  "Understand?" she adds, with a refinement that isn't like her at all.
+0613.bin	22	3b054785	  Here, in this house.
+0613.bin	23	db1971e8	  I'd lose the person who has been with me all this time, who was like a sister to me, right here in this living room.
+0669.bin	28	6a34170f	  We're the same thing.
+0669.bin	29	a3715e75	  We started from the same place, and even if I become like him someday[line1]no, that's exactly why I deny him.
+0673.bin	323	fa6b97f1	  If I fall.
+0673.bin	324	d9825671	  If I fall, I won't get back up. My body stubbornly refuses to go down.
+0679.bin	113	53db2c7d	   How ridiculous! Are you trying to make me die of laughter!?"
+0679.bin	114	b455de3d	  At that resolve[line1]
+0679.bin	115	e7a3673a	  he laughs filthily, as if looking down on Tohsaka's determination.
+0727.bin	200	7d5d8605	   But the Command Spell is one with the owner's Magic Circuit, isn't it? So taking out the Command Spell means I will be taking out your nerves as well."
+0727.bin	201	523b1e85	  Lightly.
+0727.bin	202	c0ab34b2	  Caster says it as if it's nothing at all.
+0590.bin	66	1a172976	  I wash the dishes in the kitchen.
+0590.bin	67	7ab699bd	  It's not like I was hoping for a cheerful dinner from the very first day, but couldn't there have been a bit more conversation?

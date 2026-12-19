@@ -12,11 +12,13 @@ PC JP and PC EN share *pageN labels, so EN is looked up per page. When a page ha
 number of lines in EN (translators sometimes merge lines), its EN lines fill the Vita slots in order.
 """
 import difflib
+import math
 import fnmatch
 import re
 import sys
 import textwrap
 import unicodedata
+import zlib
 from pathlib import Path
 
 # Half-width columns per Vita text line. The engine hard-breaks at 55 (ruler test), but in play
@@ -48,10 +50,29 @@ FIXED = {
 }
 
 
+def vita_flag(expr):
+    """Evaluate a UE [if exp=...] condition as the Vita is: Realta Nua text, all ages, no voice
+    tweaks. Every other sf.* flag (gmature, ghentai, gecchi, voiceSetting...) is off."""
+    def atom(a):
+        neg = a.startswith('!')
+        m = re.fullmatch(r"sf\.gtext(==|!=)'(\w+)'", a.lstrip('!'))
+        v = ((m.group(2) == 'realta') == (m.group(1) == '==')) if m else False
+        return v != neg
+    return any(all(atom(a.strip()) for a in alt.split('&&')) for alt in expr.split('||'))
+
+
+def resolve_if(s):
+    """Keep only the branch the Vita's text follows; the PC shows one of them per player setting."""
+    s = re.sub(r'\[if exp=("?)(.*?)\1\](.*?)(?:\[else\](.*?))?\[endif\]',
+               lambda m: m.group(3) if vita_flag(m.group(2)) else (m.group(4) or ''), s)
+    return re.sub(r' +(?=[”’]\[)| +(?=[”’]$)', '', s)  # a dropped branch can strand the space before a closing quote
+
+
 def pc_pages(path):
     """[(page, [text lines])] in order; text = what the reader sees on that line."""
     pages, cur = [], ['head', []]
     for line in open(path, encoding='utf-8').read().splitlines():
+        line = resolve_if(line)
         s = line.strip()
         if LABEL.match(s):  # *page12| or *ad; not story text like "*Brrrrrr* Leaving..."
             pages.append(cur)
@@ -69,9 +90,20 @@ def pc_pages(path):
     return pages
 
 
+ALIGN = re.compile(r'\[align\b((?:[^\]"]|"[^"]*")*)\]')  # quoted values may hold ] (nested [block] tags)
+
+
+def align_text(m):
+    """Centred and indented lines (poems, chants, flashbacks) keep their words in the tag itself."""
+    t = re.search(r'\btext=("[^"]*"|[^\s\]]+)', m.group(1))
+    return t.group(1).strip('"') if t else ''
+
+
 def strip_ks(s):
+    s = ALIGN.sub(align_text, s)
+    s = re.sub(r'\[block len=(\d+)\]', lambda m: ' ' * int(m.group(1)), s)  # a deliberate blank gap
     s = re.sub(r'\[ruby[^\]]*\]', '', s)
-    s = re.sub(r'\[line(\d)\]', lambda m: '―' * int(m.group(1)), s)
+    s = re.sub(r'\[line(\d+)\]', lambda m: '―' * int(m.group(1)), s)
     return re.sub(r'\[[^\]]*\]', '', s)
 
 
@@ -106,7 +138,7 @@ def to_vita(en):
     if en.startswith(DOUBLE):
         upper, lower = en[1:].split(DOUBLE)
         return '@u' + to_vita(upper) + '^@l' + to_vita(lower)
-    s = re.sub(r'\[line(\d)\]', lambda m: DASH * 2 * int(m.group(1)), en)
+    s = re.sub(r'\[line(\d+)\]', lambda m: DASH * 2 * int(m.group(1)), en)
     s = strip_ks(s).replace('―', '—')
     s = ''.join(ASCII.get(c, c) for c in unicodedata.normalize('NFKC', s))
     s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode()  # é -> e; the font is ASCII-only
@@ -131,10 +163,16 @@ def place(rows, col, breaks, text):
         rows, col = rows + len(breaks), 0
     ours = '@' not in text and all(ord(ch) < 128 or 0xDC80 <= ord(ch) <= 0xDCFF for ch in text)
     if col and ours:
-        pad = '\x03' * (col + 1)  # stands in for the occupied columns plus the joining space
-        lines = textwrap.wrap(pad + text.replace('^', ' ').lstrip(' '), WIDTH, break_long_words=True)
-        text = '^'.join([lines[0][len(pad):]] + lines[1:])
-        text = text if text.startswith('^') or not lines[0][len(pad):] else ' ' + text
+        body = text.replace('^', ' ')
+        sep = ' ' if body.startswith(' ') else ''  # a cue can sit mid-word ('bala|nce'): no space then
+        body = body.lstrip(' ')
+        lines = textwrap.wrap('\x03' * col + sep + body, WIDTH, break_long_words=False, break_on_hyphens=False)
+        if lines and max(map(width, lines)) > WIDTH:  # a word piece too wide to fit: rewrap it below
+            text = '^' + '^'.join(textwrap.wrap(body, WIDTH, break_long_words=True))
+        elif lines:
+            first = lines[0][col + len(sep):]
+            text = '^'.join([first] + lines[1:])
+            text = sep + text if first else text
     segs = text.split('^')
     rows += len(segs) - 1
     col = width(segs[-1]) if len(segs) > 1 else col + width(segs[0])
@@ -164,13 +202,130 @@ def paginate(cmds):
     return out
 
 
-def port_scene(vita, jp_ks, en_ks):
-    """Translate one decompressed Vita scene. Returns (new bytes, translated, total, unmatched JP lines)."""
-    cmds = vita.decode('cp932', 'surrogateescape').split(';')
-    lines = [(i, m) for i, c in enumerate(cmds) if (m := VITA_TEXT.match(c))]
+BREAKS = (r'(?<=[.!?\u2026\u201d"\]])\s+', r'(?<=[,;:\u2014])\s+', r'\s+')  # sentence, clause, word
 
+
+def break_cost(en, n):
+    """How unnatural cutting this English into n pieces is: a real merge splits at a sentence or
+    clause; one that only splits mid-clause usually means the translator dropped a line instead."""
+    for cost, level in zip((0.0, 0.3, 1.2), BREAKS):
+        if len([p for p in re.split(level, strip_ks(en).strip()) if p]) >= n:
+            return cost
+    return 3.0
+
+
+def split_sentences(en, sizes):
+    """Cut one English line into len(sizes) parts, as close as possible to the Japanese lines'
+    share of the length: at sentence ends if there are enough, else at clause breaks, else between
+    words. The Vita shows these lines one after another, so the sentence still reads as one."""
+    n = len(sizes)
+    glued = re.sub(r'\[[^\]]*\]', lambda m: m.group().replace(' ', '\x02'), en.strip())  # tags stay whole
+    for level in BREAKS:
+        parts = [p.replace('\x02', ' ') for p in re.split(level, glued) if p]
+        if len(parts) >= n:
+            break
+    else:
+        return [en.strip()] + [''] * (n - 1)
+    total, want = sum(map(len, parts)), [sum(sizes[:i + 1]) / sum(sizes) for i in range(n - 1)]
+    cum = [sum(map(len, parts[:i + 1])) / total for i in range(len(parts))]
+    cuts, start = [], 0
+    for w in want:  # each cut at the break nearest its target, leaving room for the rest
+        i = min(range(start, len(parts) - (n - 1 - len(cuts))), key=lambda i: abs(cum[i] - w))
+        cuts.append(i + 1)
+        start = i + 1
+    bounds = [0] + cuts + [len(parts)]
+    return [' '.join(parts[a:b]) for a, b in zip(bounds, bounds[1:])]
+
+
+def page_align(jl, el):
+    """English text per Japanese line of one PC page. Translators merged or split lines on ~160
+    pages, so pair them by length (Gale-Church style): 1:1, 2-3 JP to 1 EN, 1 JP to 2-3 EN."""
+    if len(jl) == len(el) or not jl:
+        return list(el) if len(jl) == len(el) else []
+    J = [max(len(norm(x)), 1) for x in jl]
+    E = [max(len(strip_ks(x).strip()), 1) for x in el]
+    # dialogue opens with a bracket on both sides; narration never does
+    jq = [strip_ks(x).lstrip(' \u3000').startswith(('「', '『', '（')) for x in jl]
+    eq = [strip_ks(x).lstrip(' \u3000').startswith(('“', '"', '‘', "'", '(')) for x in el]
+    ratio = sum(E) / sum(J)
+    INF = float('inf')
+    best = {(0, 0): (0.0, None)}
+    for i in range(len(jl) + 1):
+        for k in range(len(el) + 1):
+            if (i, k) not in best:
+                continue
+            for a, b in ((1, 1), (2, 1), (3, 1), (1, 2), (1, 3), (1, 0), (0, 1)):
+                if i + a > len(jl) or k + b > len(el):
+                    continue
+                jn, en_ = sum(J[i:i + a]), sum(E[k:k + b])
+                if a and b:
+                    cost = abs(math.log((en_ + 1) / (ratio * jn + 1))) + 0.6 * (a + b - 2)
+                    cost += 1.5 * (jq[i] != eq[k])  # a quote paired with narration
+                    cost += 2.0 * (len(set(jq[i:i + a])) > 1 or len(set(eq[k:k + b])) > 1)  # mixed merge
+                    cost += break_cost(el[k], a) if a > 1 else 0
+                else:  # the translator dropped or added a line: hand translation fills the gap
+                    cost = 1.5
+                c = best[(i, k)][0] + cost
+                if c < best.get((i + a, k + b), (INF,))[0]:
+                    best[(i + a, k + b)] = (c, (i, k, a, b))
+    steps, pos = [], (len(jl), len(el))
+    while pos != (0, 0):
+        steps.append(best[pos][1])
+        pos = steps[-1][:2]
+    out, orphan = [''] * len(jl), ''
+    for i, k, a, b in reversed(steps):  # forward, so a joined line is never overwritten
+        if a == 1:
+            out[i] = ' '.join(x.strip() if n else x.rstrip() for n, x in enumerate(el[k:k + b]))
+        elif a > 1:
+            lead = el[k][:len(el[k]) - len(el[k].lstrip())] or ' '
+            out[i:i + a] = [lead + x if x else '' for x in split_sentences(el[k], J[i:i + a])]
+        elif i:  # an English line with no Japanese partner joins the previous line
+            out[i - 1] = out[i - 1].rstrip() + ' ' + el[k].strip()
+        else:  # ...or the first one, if it opens the page
+            orphan += el[k].strip() + ' '
+        if orphan and a:
+            lead = out[i][:len(out[i]) - len(out[i].lstrip())]
+            out[i], orphan = lead + orphan + out[i].lstrip(), ''
+    return out
+
+
+CUE = re.compile(r'\[(?!ruby|line\d|block|align|lr\]|r\]|l\]|p\])([a-z]+)[^\]]*\]')  # sound/sprite/wait cues, not text markup
+
+
+def split_cues(jl, el, vita_keys):
+    """The Vita often cuts a PC line in two where a cue fires mid-line ([se], [wait], [chgfg]...),
+    and the PC English carries the same cues in the same places. Split both sides there, but only
+    when the English has the same cue sequence and every Japanese piece is its own Vita line."""
+    if CUE.search(jl) is None or [m.group(1) for m in CUE.finditer(jl)] != [m.group(1) for m in CUE.finditer(el)]:
+        return [jl], [el]
+    pieces = []
+    for j, e in zip(CUE.split(jl)[::2], CUE.split(el)[::2]):
+        if pieces and not norm(j):  # a cue at the very start or end, or two in a row
+            pieces[-1] = (pieces[-1][0] + j, pieces[-1][1] + e)
+        else:
+            pieces.append((j, e))
+    if not norm(pieces[0][0]) and len(pieces) > 1:
+        pieces[1] = (pieces[0][0] + pieces[1][0], pieces[0][1] + pieces[1][1])
+        pieces.pop(0)
+    if len(pieces) < 2 or not all(norm(j) in vita_keys for j, _ in pieces):
+        return [jl], [el]
+    es = [e for _, e in pieces]
+    for i in range(len(es) - 1):  # 'word [se]word': the space belongs to the piece that follows
+        if es[i] != es[i].rstrip(' ') and not es[i + 1].startswith(' '):
+            es[i], es[i + 1] = es[i].rstrip(' '), ' ' + es[i + 1]
+    return [j for j, _ in pieces], es
+
+
+def align(lines, jp_ks, en_ks):
+    """Pair Vita text lines with PC slots. Returns (slots, match, runs, en_of, jp_keys):
+    match maps Vita line -> PC slot index, runs maps it to every slot whose English it takes."""
     jp, en = pc_pages(jp_ks), pc_pages(en_ks)
     assert [p for p, _ in jp] == [p for p, _ in en], 'PC JP/EN page labels differ'
+    vita_set = {norm(m.group(3)) for _, m in lines}
+    for (_, jl), (_, el) in zip(jp, en):
+        if len(jl) == len(el):
+            pairs = [split_cues(j, e, vita_set) for j, e in zip(jl, el)]
+            jl[:], el[:] = [x for j, _ in pairs for x in j], [x for _, e in pairs for x in e]
     slots = [(pi, li) for pi, (_, pl) in enumerate(jp) for li in range(len(pl))]
     jp_keys = [norm(jp[pi][1][li]) for pi, li in slots]
     vita_keys = [norm(m.group(3)) for _, m in lines]
@@ -199,10 +354,8 @@ def port_scene(vita, jp_ks, en_ks):
     # PC slot -> EN text, page by page; pages with a different EN line count fill slots in order.
     en_of = {}
     for pi, (_, jl) in enumerate(jp):
-        el = en[pi][1]
-        for li in range(len(jl)):
-            en_of[(pi, li)] = el[li] if len(el) == len(jl) else (
-                ' '.join(el[li:]) if li == len(jl) - 1 else el[li] if li < len(el) else '')
+        for li, e in enumerate(page_align(jl, en[pi][1])):
+            en_of[(pi, li)] = e
 
     # A Vita line that joins several PC lines also takes its unpaired neighbours' English.
     def inside(j, k):  # most of PC line j shows up in Vita line k (the console touched up merged lines)
@@ -226,17 +379,56 @@ def port_scene(vita, jp_ks, en_ks):
             room -= len(jp_keys[hi])
         used |= set(range(lo, hi + 1))
         runs[k] = range(lo, hi + 1)
+    return slots, match, runs, en_of, jp_keys
+
+
+WORDLESS = re.compile('[「」『』、。！？…っ―\u3000\\s^]|\udcec[JFH]')
+MARKS = str.maketrans({'「': '"', '」': '"', '『': "'", '』': "'", '、': ',', '。': '.', '！': '!', '？': '?',
+                       '…': '...', 'っ': '', '\u3000': '  '})
+
+
+def jp_crc(text):
+    return f'{zlib.crc32(norm(text).encode()):08x}'
+
+
+def load_manual(path):
+    """manual.tsv: entry, line, crc of the Japanese, English. Hand translations for lines the PC
+    can't supply; the crc makes a stale row fail loudly instead of landing on the wrong line."""
+    table = {}
+    for n, row in enumerate(Path(path).read_text(encoding='utf-8').splitlines(), 1):
+        if row.strip() and not row.startswith('#'):
+            entry, line, crc, *en = row.split('\t', 3)  # an editor may strip the tab of an empty row
+            table.setdefault(entry, {})[int(line)] = (crc, en[0] if en else '', n)
+    return table
+
+
+def port_scene(vita, jp_ks, en_ks, manual=None):
+    """Translate one decompressed Vita scene. Returns (new bytes, translated, total, unmatched JP lines)."""
+    cmds = vita.decode('cp932', 'surrogateescape').split(';')
+    lines = [(i, m) for i, c in enumerate(cmds) if (m := VITA_TEXT.match(c))]
+    if manual and max(manual) >= len(lines):
+        raise ValueError(f'manual.tsv row {manual[max(manual)][2]}: no line {max(manual)} in this scene')
+    slots, match, runs, en_of, _ = align(lines, jp_ks, en_ks)
 
     unmatched = []
     for k, (ci, m) in enumerate(lines):
-        if k in match:
-            en_text = ' '.join(t for t in (en_of[slots[j]].strip() if j != runs[k][0] else en_of[slots[j]].rstrip()
-                                           for j in runs[k]) if t)
+        en_text = '' if k not in match else ' '.join(
+            t for t in (en_of[slots[j]].strip() if j != runs[k][0] else en_of[slots[j]].rstrip() for j in runs[k]) if t)
+        if manual and k in manual:
+            crc, hand, row = manual[k]
+            if crc != jp_crc(m.group(3)):
+                raise ValueError(f'manual.tsv row {row}: line {k} is no longer that Japanese line')
+            cmds[ci] = m.group(1) + m.group(2) + to_vita(hand) + m.group(4)
+        elif strip_ks(en_text).strip():
             cmds[ci] = m.group(1) + m.group(2) + to_vita(en_text) + m.group(4)
         elif norm(m.group(3)) in FIXED_KEYS:
             cmds[ci] = m.group(1) + m.group(2) + to_vita(FIXED_KEYS[norm(m.group(3))]) + m.group(4)
+        elif not WORDLESS.sub('', m.group(3)):  # a scream or silence of pure dashes reads the same in English
+            cmds[ci] = m.group(1) + m.group(2) + m.group(3).rstrip('、').translate(MARKS) + m.group(4)
+        elif k in match and not norm(m.group(3)):
+            cmds[ci] = m.group(1) + m.group(2) + to_vita(en_text) + m.group(4)
         else:
-            unmatched.append(m.group(3))
+            unmatched.append((k, m.group(3)))
     out = ';'.join(paginate(cmds)).encode('cp932', 'surrogateescape')
     return out, len(lines) - len(unmatched), len(lines), unmatched
 
@@ -342,12 +534,16 @@ def main(allscr, pc, out, pattern='*'):
     allscr, pc, out = Path(allscr), Path(pc), Path(out)
     out.mkdir(parents=True, exist_ok=True)
     report, done_all, total_all, written = [], 0, 0, set()
-    for entry, name in resolve(allscr, pc):
+    manual = load_manual(Path(__file__).with_name('manual.tsv'))
+    scenes = resolve(allscr, pc)
+    if stale := set(manual) - {entry for entry, _ in scenes}:
+        sys.exit(f'manual.tsv names scenes that are not ported: {sorted(stale)}')
+    for entry, name in scenes:
         if not fnmatch.fnmatch(name, pattern):
             continue
         jp, en = pc / 'jp' / f'{name}.ks', pc / 'en' / f'{name}.ks'
         try:
-            data, done, total, unmatched = port_scene((allscr / entry).read_bytes(), jp, en)
+            data, done, total, unmatched = port_scene((allscr / entry).read_bytes(), jp, en, manual.get(entry))
         except Exception as e:  # one odd scene shouldn't sink the batch; it stays Japanese
             report.append(f'{entry} {name}: ERROR {type(e).__name__}: {e}')
             continue
@@ -355,7 +551,7 @@ def main(allscr, pc, out, pattern='*'):
         written.add(entry)
         done_all, total_all = done_all + done, total_all + total
         report.append(f'{entry} {name}: {done}/{total}')
-        report += [f'    unmatched: {u[:60]}' for u in unmatched]
+        report += [f'    unmatched {k}: {u[:60]}' for k, u in unmatched]
     # scene titles live in hub scripts too, so this pass covers every entry, ported or not
     table, swapped, missed = po_table(pc / 'po' / 'translation.po'), 0, set()
     table[title_key('ラストエピソード')] = 'Last Episode'  # Vita-only bonus scene; the PC has no title for it

@@ -13,3 +13,4 @@
 *.vpk
 *.pkg
 __pycache__/
+.moogle-reviews/

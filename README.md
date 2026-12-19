@@ -4,9 +4,30 @@ Tools for an English fan translation of the Japanese PS Vita release of
 **Fate/stay night [Réalta Nua]** (PCSG00122), built by moving the existing PC
 Ultimate Edition English script onto the Vita's HuneX engine.
 
-**Status:** the whole script is machine-ported (99.9% of lines) and boots in Vita3K; play-testing now. Config screens and in-game notices are in English; other menu art is in progress. See [PROGRESS.md](PROGRESS.md).
+**Status:** every line of the script has English (79,193 of 79,193) and it plays in Vita3K; play-testing now. Config screens and in-game notices are in English; other menu art is in progress. See [PROGRESS.md](PROGRESS.md).
 
 ![Prologue Day 1 in English](docs/m2-prologue-day1.png)
+
+## Why this exists
+
+*Fate/stay night [Réalta Nua]* came out on PS Vita in 2012 in Japan only, and never got an official English release on the handheld.
+
+Most English readers play PC *Réalta Nua* with the Beast's Lair community's fan "Ultimate Edition" English patch. It's excellent, though setting it up can be fiddly—guides tell you to switch Windows to a Japanese locale or use locale tools, and install paths can cause trouble. The official 2024 Steam release, *Fate/stay night REMASTERED*, also launched with a badly broken English script; it was patched later, but left many fans wanting other options.
+
+A great English script already exists in the Ultimate Edition, so the idea was simple: bring it to the Vita version so people can play it on the handheld, in the Vita's own presentation. Others have tried English on the Vita before, and this project builds on their groundwork (credited below).
+
+Personally, I just love the PS Vita and I love *Fate*. I wanted to see this exist, so I made it.
+
+## What was translated, and how (transparency)
+
+- **Story text:** Almost every line comes straight from the Ultimate Edition English script, unchanged in wording. I did not rewrite their translation.
+- **Pacing:** The Vita sometimes breaks sentences into pieces at different points than the PC does, so some sentences are split or joined to fit the Vita's pacing. The words stay the same.
+- **Hand-translated lines:** About 160 lines exist on the Vita with no English in the PC script (short dramatic beat lines, a few console-only lines, or lines folded into neighbouring sentences), or had their English land one line off. I translated these by hand, trying to match the Ultimate Edition's style and the original Japanese tone. Every one of them is listed openly in `manual.tsv` (plus a handful inside `port.py`) so anyone can check or improve them.
+- **Menus and screens:** Menu and system screens were redrawn in English. When an English label was too long, I used a shorter translation with the same meaning instead of a smaller font.
+- **Left in Japanese:** The small pink hint bubbles are left in Japanese on purpose (even the earlier PS2 fan translation left those alone).
+- **Known limit:** Some lines shown in red in Japanese currently appear in white in English.
+- **All-ages content:** Content stays the same as the all-ages Vita release; no adult content is added back.
+- **No game files & permissions:** Nothing from the game is included in this repository; the patch only works on your own copy. I will ask the Ultimate Edition team for permission before any public release.
 
 ## What's here
 | File | Does |
