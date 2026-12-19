@@ -10,6 +10,9 @@ Rule: every session ends with something visible in Vita3K or a number going up.
   - 2026-12-20: **719/744 scenes, 78596/78707 lines (99.9%)**; full build (`allscr.mrg` 7.2 -> 10.0 MB) boots and plays in Vita3K. Simultaneous speech (`@doublecolumn` <-> `@u..^@l..`) and the Vita-only Tiger Dojo prompt handled. Wrap set to 52 cols: ruler test says the engine hard-breaks at 55, but 53- and 54-col lines spilled in play-testing (cursor room).
   - Left: 111 unmatched lines (mostly poem/chant fragments laid out differently per platform). 22 unpaired Vita scenes have no dialogue at all. Real gaps: entries `0119` (204 lines) and `0315` (282 lines), the console's all-ages rewrites of PC adult scenes; no English exists, they need a fresh translation.
 - [ ] **M5 Graphics** - menus, title cards, choice images; proportional/bolder font (eboot text renderer)
+  - 2026-12-20: pipeline proven in Vita3K: Config tab bar in English (`CONF_PARTS` entry 02). Menu text is all images (`allpac.mrg` UI groups 1-43: CONF/MENU/SAVE/TITLE/EXTRA/...); hint bubbles ("...を行います") are separate art, still JP.
+  - Gotchas found the hard way: (1) relocating an allpac entry crashes the game at boot, so `allpac.py` writes in place and edited groups must fit their slot; (2) the Vita's MZX decoder differs from PS-HuneX's: it keeps the ring buffer between tiles, so a stream must never read a ring slot it hasn't written. `lz.py` mimics every habit of the original encoder; `test_lz.py` asserts them. A forced re-encode of all 30 CONF images renders clean.
+  - Next: the other CONF labels (04/05/07/08/09 option names, 03 values, 21 button help, 26 character names, 29 BGM), then MENU/SAVE/TITLE hints.
 - [ ] **M6 Ship** - xdelta + rePatch package, tested on real hardware
 
 ## Layout
