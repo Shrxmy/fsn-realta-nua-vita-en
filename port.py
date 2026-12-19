@@ -18,9 +18,9 @@ import textwrap
 import unicodedata
 from pathlib import Path
 
-# Half-width columns per Vita text line. A ruler test shows the engine hard-breaks at 55, but a
-# 54-column line ("...ever patted my") still got re-wrapped by it in play-testing, so keep 2 spare.
-WIDTH = 53
+# Half-width columns per Vita text line. The engine hard-breaks at 55 (ruler test), but in play
+# 53-col lines still spill their last word or period, apparently room kept for the page cursor. 52 fits.
+WIDTH = 52
 LABEL = re.compile(r'\*[A-Za-z_]\w*(\||$)')
 VITA_TEXT = re.compile(r'(_(?:ZM[0-9a-f]{5}|MSA2|MSAD)\()(\^*)(.*?)((?:@[a-z])*)$', re.S)
 DOUBLE = '\x02'  # joins the two halves of simultaneous speech (PC @doublecolumn, Vita @u..^@l..)
