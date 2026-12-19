@@ -21,15 +21,25 @@ Install
 1. Back up your save: with VitaShell, copy ux0:user/00/savedata/PCSG00122
    somewhere safe.
 
-2. Copy these 7 files from ux0:app/PCSG00122/image/ to a folder on your PC:
+2. Get decrypted copies of these 7 files from the game:
      allscr.mrg  allpac.mrg  allpac.hed  marf.mrg  marn.mrg  popf.mrg  popn.mrg
-   (allpac.mrg is 1.5 GB. If VitaShell only shows encrypted files, use
-   "Open decrypted" on the PCSG00122 folder first.)
+   Installed games are encrypted, so copying them straight over USB won't
+   work. In VitaShell:
+     a. Go to ux0:app, highlight PCSG00122, press Triangle and choose
+        "Open decrypted".
+     b. Open the image folder, mark the 7 files with Square, press
+        Triangle and choose "Copy".
+     c. Go to ux0:data, make a new folder (e.g. fsn), open it, press
+        Triangle and choose "Paste". (allpac.mrg is 1.5 GB, so you need
+        about 1.6 GB free.)
+     d. Move that folder to your PC (USB or FTP).
+   You can delete ux0:data/fsn once the patch is made.
 
 3. Windows: run apply.bat and drag that folder onto its window.
    macOS/Linux: ./apply.sh <that folder>
    It makes a "rePatch" folder next to apply.bat. If it says a file doesn't
-   match, your copy is a different version; check the list at the bottom.
+   match, the file is still encrypted (redo step 2) or your copy is a
+   different version; compare with the list at the bottom.
 
 4. Copy the "rePatch" folder to ux0: on your Vita (merge it if you already
    have one), so you end up with ux0:rePatch/PCSG00122/image/allscr.mrg etc.

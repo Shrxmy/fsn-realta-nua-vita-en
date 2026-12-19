@@ -22,7 +22,7 @@ if not defined NOPAUSE pause
 exit /b 0
 :mismatch
 echo.
-echo This file doesn't match the game version the patch was made for
+echo This file is still encrypted, or isn't the game version the patch was made for
 echo (PCSG00122, app version 1.00, without updates). Nothing was changed on your Vita.
 rd /s /q "%~dp0rePatch" 2>nul
 :end_fail
