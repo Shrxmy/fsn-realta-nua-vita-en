@@ -7,7 +7,7 @@ the Vita's voice acting, art and presentation.
 
 **Status:** every line of the story has English (79,193 of 79,193), the menus
 are redrawn in English, and it runs on a real PS Vita (and in Vita3K). Download
-from [Releases (v1.0)](https://github.com/Shrxmy/fsn-realta-nua-vita-en/releases/tag/v1.0).
+from [Releases (latest)](https://github.com/Shrxmy/fsn-realta-nua-vita-en/releases/latest).
 
 ## Screenshots
 
@@ -91,13 +91,13 @@ Every hand-made line is listed, with its Japanese, in
 You'll need a hacked Vita with the rePatch plugin, and the game installed
 (PCSG00122). It works with or without the official 1.01 update.
 
-**Paste-in (easiest):** download `fsn-vita-en-v1.0-rePatch.zip` from
+**Paste-in (easiest):** download `fsn-vita-en-v1.0.1-rePatch.zip` from
 Releases and copy its `rePatch` folder to `ux0:` on your Vita. If you
 installed the 1.01 update, also copy the small
-`fsn-vita-en-v1.0-update-1.01-addon.zip` over it (1.01 re-voices a few lines,
+`fsn-vita-en-v1.0.1-update-1.01-addon.zip` over it (1.01 re-voices a few lines,
 so it needs its own script).
 
-**Small download:** `fsn-vita-en-v1.0.zip` (7 MB) patches the 7 files from
+**Small download:** `fsn-vita-en-v1.0.1.zip` (7 MB) patches the 7 files from
 your own copy of the game into the same `rePatch` folder on your PC, and asks
 whether you have the update. Steps are in
 [release/README.txt](release/README.txt).
