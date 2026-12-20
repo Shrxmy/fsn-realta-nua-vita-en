@@ -434,6 +434,27 @@ def port_scene(vita, jp_ks, en_ks, manual=None):
 
 
 TITLE = re.compile(r'(f\.scripttitle=|_LVSV\()([^;]*)')  # the scene title Save/Load and the flowchart show
+CHOICE = re.compile(r'(_SELR\(\d+,(?:[０-９]．)?)([^;]*)')  # a choice: slot, the Vita's '１．' number, text
+
+# The choice box is one line that clips after ~58 bytes, so UE choices that run past CHOICE_MAX get a
+# shorter translation of the Japanese (no ';', which ends a command, and no ',', which goes full-width).
+CHOICE_MAX = 56
+CHOICES = {
+    '……いやな予感がする。どっちも聞かない。': "...I have a bad feeling. I don't want to hear either.",
+    '戦う理由。聖杯を求める理由が知りたい。': 'Her reason for fighting. Why she seeks the Holy Grail.',
+    '……本気でパイを作らされかねない。しばらく退避しよう。': "...She might really make me bake a pie. I'll lie low.",
+    'こうなったら戦うだけだ。扉が開いた瞬間、先手を撃つ。': 'Then I fight. I strike first the moment the door opens.',
+    '……戦える状態じゃない。椅子に座って、縛られたフリをしよう。': "...I can't fight. I'll sit and pretend I'm tied up.",
+    'キャスターはセイバーに任せ、ここで二人を守る。': 'Leave Caster to Saber and protect the two here.',
+    '……家政婦さんもいるし、あと少しぐらいなら……': "...The housekeeper's here. Maybe a little longer...",
+    '……あいつの狙いは俺だ。死にたくないから黙っていよう。': "...She's after me. I don't want to die. I'll keep quiet.",
+    'パンがないので今朝は和風で。というか犯人をとっちめに行く。': "No bread means Japanese food. Or I'll nab the culprit.",
+    '……パンの使い道はあえて不問。ジョギングがてらに商店街へ。': "...I won't question it. I'll jog to the shops.",
+    '正面突破は却下だ。教会に抜け道とかある？': "We can't go head-on. Any secret passage in the church?",
+    '俺たちだけでは無理だ。他のマスターと協力する。': "We can't do this alone. We'll work with other Masters.",
+    '桜が気にかかる。間桐邸に行ってみよう。': "I'm worried about Sakura. I'll go to the Matou house.",
+    '今日は肉の特売日。ご馳走にしてセイバーを喜ばせよう。': "Meat's on sale today. A big feast to make Saber happy.",
+}
 
 
 def po_table(path):
@@ -465,11 +486,13 @@ def trim_title(s, limit=TITLE_MAX):
 
 
 def port_titles(data, table):
-    """Swap every scene title in one script for its PC English. Returns (bytes, swapped, missed)."""
+    """Swap every scene title and choice in one script for its PC English. Returns (bytes, swapped, missed).
+    Only 0004, the developers' debug menu, has choices the PC lacks; those stay Japanese."""
     text, missed = data.decode('cp932', 'surrogateescape'), []
 
     def swap(m):
-        en = table.get(title_key(m.group(2)))
+        en = CHOICES.get(m.group(2)) if m.re is CHOICE else None
+        en = en or table.get(title_key(m.group(2)))
         if en is None:
             missed.append(m.group(2))
             return m.group()
@@ -477,10 +500,13 @@ def port_titles(data, table):
         en = unicodedata.normalize('NFKD', en).encode('ascii', 'ignore').decode().strip()
         # _LVSV( splits arguments on ASCII ',', so swap ', ' for full-width '，' (same 2-byte cost, safe).
         en = en.replace(', ', '，').replace(',', '，')
-        return m.group(1) + trim_title(en)
+        if m.re is CHOICE and len(en.encode('cp932')) > CHOICE_MAX:
+            raise ValueError(f'choice runs past the box, add a shorter one to CHOICES: {m.group(2)} -> {en}')
+        return m.group(1) + (en if m.re is CHOICE else trim_title(en))
 
     text, n = TITLE.subn(swap, text)
-    return text.encode('cp932', 'surrogateescape'), n - len(missed), missed
+    text, c = CHOICE.subn(swap, text)
+    return text.encode('cp932', 'surrogateescape'), n + c - len(missed), missed
 
 
 def scene_names(allscr):
@@ -561,8 +587,8 @@ def main(allscr, pc, out, pattern='*'):
         if n:
             done.write_bytes(data)
         swapped, missed = swapped + n, missed | set(miss)
-    report += [f'titles: {swapped} swapped'] + [f'    title missed: {t}' for t in sorted(missed)]
-    print(f'titles: {swapped} swapped, {len(missed)} distinct missed')
+    report += [f'titles and choices: {swapped} swapped'] + [f'    title missed: {t}' for t in sorted(missed)]
+    print(f'titles and choices: {swapped} swapped, {len(missed)} distinct missed')
     (out / 'report.txt').write_text('\n'.join(report) + '\n', encoding='utf-8', errors='backslashreplace')
     print(f'{len([r for r in report if not r.startswith(" ")])} scenes, '
           f'{done_all}/{total_all} lines translated ({done_all / max(total_all, 1):.1%}); see {out / "report.txt"}')

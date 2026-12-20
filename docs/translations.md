@@ -228,6 +228,28 @@ System and recap lines that differ between the PC and Vita scripts.
 | ただ、決断をするために何かきっかけがほしくて… | I just wanted something, anything, to push me into a decision, so I kept walking with nowhere to go. |
 | 聖杯戦争に勝利したマスターは、サーヴァントを… | The Master who wins the Holy Grail War obtains the Grail through their Servant. In return, the Servant has their own wish granted. That is the bond between a Servant and a Master, Shirou." |
 
+## Choices shortened to fit (14 choices)
+
+Every choice uses UE's English, except these. The choice box is a single line,
+and these ran past its edge, so they got a shorter translation of the Japanese.
+
+| Japanese | English |
+|---|---|
+| ……いやな予感がする。どっちも聞かない。 | ...I have a bad feeling. I don't want to hear either. |
+| 戦う理由。聖杯を求める理由が知りたい。 | Her reason for fighting. Why she seeks the Holy Grail. |
+| ……本気でパイを作らされかねない。しばらく退避しよう。 | ...She might really make me bake a pie. I'll lie low. |
+| こうなったら戦うだけだ。扉が開いた瞬間、先手を撃つ。 | Then I fight. I strike first the moment the door opens. |
+| ……戦える状態じゃない。椅子に座って、縛られたフリをしよう。 | ...I can't fight. I'll sit and pretend I'm tied up. |
+| キャスターはセイバーに任せ、ここで二人を守る。 | Leave Caster to Saber and protect the two here. |
+| ……家政婦さんもいるし、あと少しぐらいなら…… | ...The housekeeper's here. Maybe a little longer... |
+| ……あいつの狙いは俺だ。死にたくないから黙っていよう。 | ...She's after me. I don't want to die. I'll keep quiet. |
+| パンがないので今朝は和風で。というか犯人をとっちめに行く。 | No bread means Japanese food. Or I'll nab the culprit. |
+| ……パンの使い道はあえて不問。ジョギングがてらに商店街へ。 | ...I won't question it. I'll jog to the shops. |
+| 正面突破は却下だ。教会に抜け道とかある？ | We can't go head-on. Any secret passage in the church? |
+| 俺たちだけでは無理だ。他のマスターと協力する。 | We can't do this alone. We'll work with other Masters. |
+| 桜が気にかかる。間桐邸に行ってみよう。 | I'm worried about Sakura. I'll go to the Matou house. |
+| 今日は肉の特売日。ご馳走にしてセイバーを喜ばせよう。 | Meat's on sale today. A big feast to make Saber happy. |
+
 ## Menus and screens
 
 Redrawn as images in the game's own style (`ui.py`). When an English label
