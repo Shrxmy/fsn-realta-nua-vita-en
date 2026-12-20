@@ -57,6 +57,11 @@ their groundwork (see Credits).
 Honestly, I just love the PS Vita and I love *Fate*. I wanted this to exist,
 so I made it.
 
+This project is not vibecoded or machine-translated. The script is the human
+Beast's Lair Ultimate Edition translation, every container tool has
+byte-identical round-trip tests (`tests/`), and both 1.00 and 1.01 builds have
+been verified on real PS Vita hardware.
+
 ## What was translated
 
 - **Story:** almost every line is the Ultimate Edition script, word for word.
