@@ -554,6 +554,27 @@ def resolve(allscr, pc):
     return [(f'{i + 3:04d}.bin', pairs[i]) for i in sorted(pairs)]
 
 
+VITA_LABEL = re.compile(rb'_Z[YZ]([0-9a-f]{3})[0-9a-f]{2}\(\*?([^;)]*)')  # _ZZ3ed01(*SEL_0_01, _ZY3e800(LV00000)
+LABEL_ROW = re.compile(rb'([!-~]+) +([0-9a-f]{3}),([0-9a-f]{5})\r\n')
+
+
+def relabel(table, scenes):
+    """Entry 0001 lists every jump label as text, 'SEL_0_01   3ed,0577d': its block and the byte offset
+    of its _ZZ/_ZY command in the scene. GOTO, GOTS (choices) and IFF jump by that offset, so after the
+    English grows the scene every row needs the new one, or a pick lands pages early (0004 looped)."""
+    at = {}
+    for data in scenes:
+        for m in VITA_LABEL.finditer(data):
+            at.setdefault((m.group(1), m.group(2)), []).append(m.start())
+
+    def swap(m):
+        hits = at.get((m.group(2), m.group(1)), [])
+        if len(hits) != 1 or hits[0] > 0xfffff:
+            raise ValueError(f'label {m.group(1)} {m.group(2)}: {len(hits)} places, the table wants one')
+        return m.group(0)[:m.start(3) - m.start()] + b'%05x\r\n' % hits[0]
+    return LABEL_ROW.sub(swap, table)
+
+
 def main(allscr, pc, out, pattern='*'):
     allscr, pc, out = Path(allscr), Path(pc), Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -586,6 +607,11 @@ def main(allscr, pc, out, pattern='*'):
             done.write_bytes(data)
         swapped, missed = swapped + n, missed | set(miss)
     report += [f'titles and choices: {swapped} swapped'] + [f'    title missed: {t}' for t in sorted(missed)]
+    srcs = sorted(allscr.glob('[0-9][0-9][0-9][0-9].bin'))[3:]  # 0000-0002 are tables, not scripts
+    labels = (allscr / '0001.bin').read_bytes()
+    assert relabel(labels, (s.read_bytes() for s in srcs)) == labels, 'label table no longer matches the Japanese'
+    (out / '0001.bin').write_bytes(relabel(labels, ((out / s.name if (out / s.name).exists() else s).read_bytes()
+                                                    for s in srcs)))
     print(f'titles and choices: {swapped} swapped, {len(missed)} distinct missed')
     (out / 'report.txt').write_text('\n'.join(report) + '\n', encoding='utf-8', errors='backslashreplace')
     print(f'{len([r for r in report if not r.startswith(" ")])} scenes, '

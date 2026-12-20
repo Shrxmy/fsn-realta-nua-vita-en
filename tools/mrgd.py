@@ -8,7 +8,8 @@ usage:
   python -I mrgd.py <hunex_tools_dir> replace <in.mrg> <edited_dir> <out.mrg>
 
 unpack writes NNNN.bin (MZX entries decompressed). replace recompresses every
-NNNN.bin in edited_dir and swaps it in; untouched entries keep their original bytes.
+NNNN.bin in edited_dir that was MZX in the original (raw tables stay raw) and swaps it
+in; untouched entries keep their original bytes.
 """
 import struct
 import sys
@@ -76,8 +77,9 @@ def main(tools, verb, src, dst, out=None):
     elif verb == 'replace':
         changed = sorted(Path(dst).glob('[0-9][0-9][0-9][0-9].bin'))
         for p in changed:
-            raw = p.read_bytes()
-            entries[int(p.stem)] = bytes(mzx0_compress(BytesIO(raw), len(raw), xorff=True))
+            raw, i = p.read_bytes(), int(p.stem)
+            # tables like 0001 (jump labels) are stored raw and read raw; only scripts are MZX
+            entries[i] = bytes(mzx0_compress(BytesIO(raw), len(raw), xorff=True)) if entries[i][:4] == b'MZX0' else raw
         Path(out).write_bytes(build(entries))
         print(len(changed), 'entries replaced ->', out)
 
