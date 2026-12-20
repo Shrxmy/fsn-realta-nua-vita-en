@@ -436,24 +436,22 @@ def port_scene(vita, jp_ks, en_ks, manual=None):
 TITLE = re.compile(r'(f\.scripttitle=|_LVSV\()([^;]*)')  # the scene title Save/Load and the flowchart show
 CHOICE = re.compile(r'(_SELR\(\d+,(?:[０-９]．)?)([^;]*)')  # a choice: slot, the Vita's '１．' number, text
 
-# The choice box is one line that clips after ~58 bytes, so UE choices that run past CHOICE_MAX get a
-# shorter translation of the Japanese (no ';', which ends a command, and no ',', which goes full-width).
-CHOICE_MAX = 56
+# The engine keeps only the first 58 characters of a choice; a smaller @s() size or a ^ break doesn't
+# get more in. UE choices past that lose a few of their own words here (no ';', which ends a command).
+CHOICE_MAX = 58
 CHOICES = {
     '……いやな予感がする。どっちも聞かない。': "...I have a bad feeling. I don't want to hear either.",
     '戦う理由。聖杯を求める理由が知りたい。': 'Her reason for fighting. Why she seeks the Holy Grail.',
-    '……本気でパイを作らされかねない。しばらく退避しよう。': "...She might really make me bake a pie. I'll lie low.",
-    'こうなったら戦うだけだ。扉が開いた瞬間、先手を撃つ。': 'Then I fight. I strike first the moment the door opens.',
-    '……戦える状態じゃない。椅子に座って、縛られたフリをしよう。': "...I can't fight. I'll sit and pretend I'm tied up.",
-    'キャスターはセイバーに任せ、ここで二人を守る。': 'Leave Caster to Saber and protect the two here.',
-    '……家政婦さんもいるし、あと少しぐらいなら……': "...The housekeeper's here. Maybe a little longer...",
-    '……あいつの狙いは俺だ。死にたくないから黙っていよう。': "...She's after me. I don't want to die. I'll keep quiet.",
-    'パンがないので今朝は和風で。というか犯人をとっちめに行く。': "No bread means Japanese food. Or I'll nab the culprit.",
-    '……パンの使い道はあえて不問。ジョギングがてらに商店街へ。': "...I won't question it. I'll jog to the shops.",
-    '正面突破は却下だ。教会に抜け道とかある？': "We can't go head-on. Any secret passage in the church?",
-    '俺たちだけでは無理だ。他のマスターと協力する。': "We can't do this alone. We'll work with other Masters.",
-    '桜が気にかかる。間桐邸に行ってみよう。': "I'm worried about Sakura. I'll go to the Matou house.",
-    '今日は肉の特売日。ご馳走にしてセイバーを喜ばせよう。': "Meat's on sale today. A big feast to make Saber happy.",
+    '……本気でパイを作らされかねない。しばらく退避しよう。': "...She might really get me to make a pie. I'll stay away.",
+    'こうなったら戦うだけだ。扉が開いた瞬間、先手を撃つ。': "I have to fight. I'll move first when the door opens.",
+    '……戦える状態じゃない。椅子に座って、縛られたフリをしよう。': "...I'm in no condition to fight. I'll pretend I'm tied up.",
+    'キャスターはセイバーに任せ、ここで二人を守る。': 'Let Saber handle Caster and protect the other two here.',
+    '……家政婦さんもいるし、あと少しぐらいなら……': "...There's the housekeeper. I can stay a bit longer...",
+    '……あいつの狙いは俺だ。死にたくないから黙っていよう。': "...She's after me. I don't want to die so I'll keep quiet.",
+    'パンがないので今朝は和風で。というか犯人をとっちめに行く。': "I'll make Japanese food. Or take it out on the culprit.",
+    '正面突破は却下だ。教会に抜け道とかある？': "Can't fight them head-on. A secret passage in the church?",
+    '俺たちだけでは無理だ。他のマスターと協力する。': "We can't do it alone. We'll cooperate with other Masters.",
+    '今日は肉の特売日。ご馳走にしてセイバーを喜ばせよう。': "Meat's on sale today. A huge meal to make Saber happy.",
 }
 
 
