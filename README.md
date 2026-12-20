@@ -84,15 +84,18 @@ Every hand-made line is listed, with its Japanese, in
 ## Installing (once released)
 
 You'll need a hacked Vita with the rePatch plugin, and the game installed
-(PCSG00122, version 1.00). If you installed the official 1.01 update, remove
-it first (delete `ux0:patch/PCSG00122`); 1.01 support is being worked on.
+(PCSG00122). It works with or without the official 1.01 update.
 
 **Paste-in (easiest):** download `fsn-vita-en-v1.0-rePatch.zip` from
-Releases and copy its `rePatch` folder to `ux0:` on your Vita. That's it.
+Releases and copy its `rePatch` folder to `ux0:` on your Vita. If you
+installed the 1.01 update, also copy the small
+`fsn-vita-en-v1.0-update-1.01-addon.zip` over it (1.01 re-voices a few lines,
+so it needs its own script).
 
 **Small download:** `fsn-vita-en-v1.0.zip` (4 MB) patches the 7 files from
-your own copy of the game into the same `rePatch` folder on your PC. Steps
-are in [release/README.txt](release/README.txt).
+your own copy of the game into the same `rePatch` folder on your PC, and asks
+whether you have the update. Steps are in
+[release/README.txt](release/README.txt).
 
 ## Credits
 

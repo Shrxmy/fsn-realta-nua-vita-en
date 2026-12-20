@@ -12,7 +12,7 @@ Project page: https://github.com/Shrxmy/fsn-realta-nua-vita-en
 What you need
 -------------
 - A hacked Vita (HENkaku / Enso) with the rePatch plugin installed
-- Your own copy of PCSG00122, app version 1.00, with no update installed
+- Your own copy of PCSG00122 (with or without the official 1.01 update)
 - A PC (Windows: everything is included; macOS/Linux: install xdelta3)
 
 
@@ -23,6 +23,7 @@ Install
 
 2. Get decrypted copies of these 7 files from the game:
      allscr.mrg  allpac.mrg  allpac.hed  marf.mrg  marn.mrg  popf.mrg  popn.mrg
+   Take them from ux0:app even if you installed the 1.01 update.
    Installed games are encrypted, so copying them straight over USB won't
    work. In VitaShell:
      a. Go to ux0:app, highlight PCSG00122, press Triangle and choose
@@ -35,8 +36,10 @@ Install
      d. Move that folder to your PC (USB or FTP).
    You can delete ux0:data/fsn once the patch is made.
 
-3. Windows: run apply.bat and drag that folder onto its window.
-   macOS/Linux: ./apply.sh <that folder>
+3. Windows: run apply.bat, drag that folder onto its window, then answer
+   whether you installed the official 1.01 update.
+   macOS/Linux: ./apply.sh <that folder>   (add 1.01 at the end if you
+   installed the update)
    It makes a "rePatch" folder next to apply.bat. If it says a file doesn't
    match, the file is still encrypted (redo step 2) or your copy is a
    different version; compare with the list at the bottom.
