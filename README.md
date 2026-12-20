@@ -104,8 +104,10 @@ whether you have the update. Steps are in
 
 ## Credits
 
-- **The Beast's Lair Ultimate Edition team:** the English translation this
-  whole project is built on
+- **Mirror Moon:** the original 2008 English fan translation of *Fate/stay night*
+  that forms the base of the script
+- **The Beast's Lair Ultimate Edition team:** the *Réalta Nua* additions,
+  script edits, and Ultimate Edition English patch this project builds on
 - **Waku_Waku, Hintay, Nanashi3, Quibi:**
   [PS-HuneX_Tools](https://github.com/Hintay/PS-HuneX_Tools) (MIT), the format
   specs and MZX codec everything here stands on
