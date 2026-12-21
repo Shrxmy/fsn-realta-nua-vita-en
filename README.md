@@ -1,13 +1,14 @@
-# Fate/stay night [Réalta Nua] — PS Vita English Patch
+# Fate/stay night [Réalta Nua] — PS Vita English Patch (`PCSG00122`)
 
-A fan translation of the Japanese PS Vita release of **Fate/stay night
-[Réalta Nua]** (PCSG00122). It puts the Beast's Lair *Ultimate Edition*
-English script into the Vita version, so you can read it on the handheld with
-the Vita's voice acting, art and presentation.
+English patch and porting tools for the 2012 PS Vita release of **Fate/stay
+night [Réalta Nua]** (`PCSG00122`), verified on both **real PS Vita hardware**
+and **Vita3K** (supports both v1.00 and the official 1.01 update).
 
-**Status:** every line of the story has English (79,193 of 79,193), the menus
-are redrawn in English, and it runs on a real PS Vita (and in Vita3K). Download
-from [Releases (latest)](https://github.com/Shrxmy/fsn-realta-nua-vita-en/releases/latest).
+Comes in **two complete script editions**—**Official Steam REMASTERED** and
+**Mirror Moon / Ultimate Edition**—both built onto the Vita's native HuneX
+engine with English UI art, fitted fonts, and a patched `eboot.bin` for runtime
+menus, hover tooltips, Save/Load popups, and Flowchart titles. Download from
+[Releases (latest)](https://github.com/Shrxmy/fsn-realta-nua-vita-en/releases/latest).
 
 ## Screenshots
 
@@ -101,8 +102,10 @@ been verified on real PS Vita hardware.
 - **Menus:** the Config screens, button help, character voice list and
   in-game notices are redrawn in English. When a label was too long, it got a
   shorter translation instead of a smaller font.
-- **Left in Japanese on purpose:** the small pink hint bubbles (the PS2 fan
-  translation left these too).
+- **Patched `eboot.bin`:** Title screen, Extra menu, Config, and in-game menu
+  hover tooltips, all Save/Load/Overwrite/Chapter-Jump/Memory Card confirmation
+  popups, and all 711+ Flowchart scene titles, Prologue day titles, and Epilogue
+  headers are in English.
 - **Content:** all-ages, the same as the Vita release. Nothing is added back.
 
 Every hand-made line is listed, with its Japanese, in
@@ -111,24 +114,29 @@ Every hand-made line is listed, with its Japanese, in
 ### Known issues
 
 - Lines that are red in Japanese show in white.
-- Some menu art is still Japanese (the title screen's hint bar, a few
-  save-screen parts).
+- The two Flowchart route-unlock button graphics (`凛ルート開放` /
+  `桜ルート開放`) above `Shrink` remain in Japanese (their confirmation and
+  completion popups are in English).
 
 ## Installing
 
-You'll need a hacked Vita with the rePatch plugin, and the game installed
-(PCSG00122). It works with or without the official 1.01 update.
+### Real PS Vita (`rePatch`)
+Requires a hacked PS Vita (HENkaku / Enso) with **rePatch** (`rePatch-reDux0` /
+`rePatch-reLoaded` under `*KERNEL` in `ur0:tai/config.txt`) and a **NoNpDrm**
+copy of `PCSG00122`. Works with or without the official 1.01 update.
 
-**Paste-in (easiest):** download `fsn-vita-en-v1.0.1-rePatch.zip` from
-Releases and copy its `rePatch` folder to `ux0:` on your Vita. If you
-installed the 1.01 update, also copy the small
-`fsn-vita-en-v1.0.1-update-1.01-addon.zip` over it (1.01 re-voices a few lines,
-so it needs its own script).
+- **Paste-in (easiest):** download either `rePatch-Steam-FSN-v2.0.zip` or
+  `rePatch-MirrorMoon-UE-FSN-v2.0.zip` from Releases and copy its `rePatch`
+  folder to `ux0:`. If you have the official 1.01 update installed, also extract
+  the matching `update-1.01-addon-*.zip` on top.
+- **Small download (`xdelta`):** download `xdelta-patcher-FSN-v2.0.zip` (~16 MB)
+  to build either Steam or Mirror Moon / UE (v1.00 or v1.01) locally from your
+  own decrypted dump.
 
-**Small download:** `fsn-vita-en-v1.0.1.zip` (7 MB) patches the 7 files from
-your own copy of the game into the same `rePatch` folder on your PC, and asks
-whether you have the update. Steps are in
-[release/README.txt](release/README.txt).
+### Vita3K (Emulator)
+Vita3K does not read `ux0:rePatch/`. Copy the contents of `rePatch/PCSG00122/`
+directly into your Vita3K `ux0/app/PCSG00122/` folder (or `ux0/patch/PCSG00122/`
+for the 1.01 update).
 
 ## Credits
 
