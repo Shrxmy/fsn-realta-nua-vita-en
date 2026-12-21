@@ -38,6 +38,34 @@ from [Releases (latest)](https://github.com/Shrxmy/fsn-realta-nua-vita-en/releas
   </tr>
 </table>
 
+## Ultimate Edition vs Steam REMASTERED
+
+v2.0 (coming soon) adds the official *Fate/stay night REMASTERED* script from
+Steam as a second option, and an English `eboot.bin` for the menu hover text.
+The same moments in each:
+
+<table>
+  <tr>
+    <th width="50%">Ultimate Edition (v1.0.1)</th>
+    <th width="50%">Steam REMASTERED (v2.0)</th>
+  </tr>
+  <tr>
+    <td><img src="docs/saber-prologue.png" alt="UE: I ask of you. Are you my Master?"></td>
+    <td><img src="docs/steam-saber-prologue.png" alt="Steam: I ask of you: Are you my Master?"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/ue-choice.png" alt="UE: Right now, I should"></td>
+    <td><img src="docs/steam-choice.png" alt="Steam: What I need to do now is"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/ue-title-tooltip.png" alt="v1.0.1 title menu with a Japanese hover tip"></td>
+    <td><img src="docs/v2-title-tooltip.png" alt="v2.0 title menu: Start new game"></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><sub>Menu hover text is Japanese in v1.0.1 and English in v2.0</sub></td>
+  </tr>
+</table>
+
 ## Why this exists
 
 *Fate/stay night [Réalta Nua]* came out on PS Vita in 2012, in Japan only. It
